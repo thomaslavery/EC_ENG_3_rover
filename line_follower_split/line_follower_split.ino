@@ -64,15 +64,15 @@ struct Tuning {
 };
 
 // Both start as the line_follower.ino tuning: base = 100 + PENALTY_COEF * 50.
-//                       baseSpeed          penaltyCoef  kp    kd
-const Tuning HALF1 = { 80 + 1.8 * 50,      1.8,         0.032, 0.15 };  // start bar -> middle
-const Tuning HALF2 = { 140 + 1.6 * 50,      1.6,         0.04, 0.3 };  // middle -> end bar
+//                       baseSpeed        penaltyCoef     kp    kd
+const Tuning HALF1 = { 80 + 2.5* 50,      2.5,         0.05, 0.15 };  // start bar -> middle
+const Tuning HALF2 = { 180 + 1.8 * 50,      1.8,         0.03, 0.5 };  // middle -> end bar
 // Return leg only: used instead of HALF1 once the return switches back (middle -> start bar)
-const Tuning RET_HALF1 = { 60 + 1.8 * 50,  1.8,         0.05, 0.15 };
+const Tuning RET_HALF1 = { 80 + 2.5* 50,      2.5,         0.055, 0.15 };
 
 // ms from the start of each leg to the middle of the track
-const unsigned long SPLIT_OUT_MS = 5800;  // outbound: switch HALF1 -> HALF2
-const unsigned long SPLIT_RET_MS = 8000;  // return (timed from the end of the 180): HALF2 -> HALF1
+const unsigned long SPLIT_OUT_MS = 5000;  // outbound: switch HALF1 -> HALF2
+const unsigned long SPLIT_RET_MS = 10000;  // return (timed from the end of the 180): HALF2 -> HALF1
                                           // only used when AUTO_SPLIT_RET = 0
 #define AUTO_SPLIT_RET 1                  // 1 = return split from the outbound HALF2 time
 const unsigned long RET_SPLIT_EARLY_MS = 200;  // switch back to HALF1 this much earlier than
@@ -112,8 +112,8 @@ const int BLACK_THRESHOLD  = 700;  // sensor above this counts as black (spin on
 
 const int  TURN_SPEED      = 120;   // PWM for each wheel during the 180 deg spin
 const long TURN_MIN_COUNTS = 300;  // encoder counts per wheel before looking for the line (~150 deg)
-const long TURN_MAX_COUNTS = 450;  // stop looking and go back to tracking (~225 deg)
-const unsigned long TURN_PAUSE_MS   = 0;   // settle before and after the spin
+const long TURN_MAX_COUNTS = 350;  // stop looking and go back to tracking (~225 deg)
+const unsigned long TURN_PAUSE_MS   = 100;   // settle before and after the spin
 const unsigned long TURN_TIMEOUT_MS = 4000;  // in case the wheels stall or an encoder is dead
 
 // ---------------- Fixed calibration (raw IR values, sensor 0 = rightmost) ----------------
@@ -295,6 +295,11 @@ void armedStep() {
 // Hit the end bar: settle, then spin left in place.
 void startTurn() {
   drive(0, 0);
+  delay(50);
+
+  drive(-255, -255); // Reverse
+  delay(75);
+
   outLegMs = millis() - trackStartMs;
 #if AUTO_SPLIT_RET
   // Time spent on HALF2 on the way out = time the return should spend on it
@@ -316,6 +321,9 @@ void startTurn() {
 }
 
 void finishTurn() {
+  // drive(200, 200);  // Forward at maximum PWM
+  // delay(200);       // Continue forward for 0.2 seconds
+
   drive(0, 0);
   delay(TURN_PAUSE_MS);
   returning = true;
@@ -337,12 +345,15 @@ void turningStep() {
 
   readLine();
   long turned = (labs(getEncoderCount_left()) + labs(getEncoderCount_right())) / 2;
-  bool lineCentered = norm[3] > BLACK_THRESHOLD || norm[4] > BLACK_THRESHOLD;
+bool turnDetectionReady = millis() - turnStartMs >= 1000;
 
-  if ((turned >= TURN_MIN_COUNTS && lineCentered) || turned >= TURN_MAX_COUNTS ||
-      millis() - turnStartMs > TURN_TIMEOUT_MS) {
-    finishTurn();
-  }
+bool lineCentered = norm[3] > BLACK_THRESHOLD || norm[4] > BLACK_THRESHOLD;
+
+if ((turnDetectionReady && turned >= TURN_MIN_COUNTS && lineCentered) ||
+    turned >= TURN_MAX_COUNTS ||
+    millis() - turnStartMs > TURN_TIMEOUT_MS) {
+  finishTurn();
+}
 }
 
 void trackingStep() {

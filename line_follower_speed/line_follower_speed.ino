@@ -49,9 +49,9 @@
 
 // ---------------- PD tuning ----------------
 const float PENALTY_COEF = 1.6;    // base speed drops by this * |P term| as the error grows
-const float BASE_SPEED   = 140 + PENALTY_COEF * 50;  // PWM (0-255) with the line centered
-const float KP           = 0.04;   // per unit error (error range is -3500..3500)
-const float KD           = 0.3;    // per unit change in error per 5 ms (0 = P-only)
+const float BASE_SPEED   = 200 + PENALTY_COEF * 50;  // PWM (0-255) with the line centered
+const float KP           = 0.025;   // per unit error (error range is -3500..3500)
+const float KD           = 0.5;    // per unit change in error per 5 ms (0 = P-only)
 const float D_ALPHA      = 0.5;    // EMA weight for the derivative (1 = no filtering)
 const int   ERROR_SIGN   = 1;      // flip to -1 if the car steers away from the line
 
@@ -63,7 +63,7 @@ const float MIN_BASE_SPEED  = 40;    // slowdown never takes the base below this
 
 // ---------------- Launch ----------------
 const float LAUNCH_SPEED = 100;    // base speed at the start of each leg (ramps up from here)
-const float BASE_ACCEL   = 4;      // max base speed increase per 5 ms step
+const float BASE_ACCEL   = 5;      // max base speed increase per 5 ms step
 
 // ---------------- End bar ----------------
 // More sensitive: lower CROSSBAR_SENSORS or BAR_THRESHOLD, or raise BAR_WINDOW_MS.
