@@ -65,22 +65,22 @@ struct Tuning {
 
 // Both start as the line_follower.ino tuning: base = 100 + PENALTY_COEF * 50.
 //                       baseSpeed          penaltyCoef  kp    kd
-const Tuning HALF1 = { 80 + 1.8 * 50,      1.8,         0.032, 0.15 };  // start bar -> middle
-const Tuning HALF2 = { 140 + 1.6 * 50,      1.6,         0.04, 0.3 };  // middle -> end bar
+const Tuning HALF1 = { 110 + 2.2 * 50,      2.3,         0.032, 0.15 };  // start bar -> middle
+const Tuning HALF2 = { 120 + 2.3 * 50,      2.5,         0.04, 0.35 };  // middle -> end bar
 // Return leg only: used instead of HALF1 once the return switches back (middle -> start bar)
-const Tuning RET_HALF1 = { 60 + 1.8 * 50,  1.8,         0.05, 0.15 };
+const Tuning RET_HALF1 = { 110 + 2.5 * 50,  2.5,         0.05, 0.15 };
 
 // ms from the start of each leg to the middle of the track
-const unsigned long SPLIT_OUT_MS = 5800;  // outbound: switch HALF1 -> HALF2
+const unsigned long SPLIT_OUT_MS = 5000;  // outbound: switch HALF1 -> HALF2
 const unsigned long SPLIT_RET_MS = 8000;  // return (timed from the end of the 180): HALF2 -> HALF1
                                           // only used when AUTO_SPLIT_RET = 0
 #define AUTO_SPLIT_RET 1                  // 1 = return split from the outbound HALF2 time
-const unsigned long RET_SPLIT_EARLY_MS = 200;  // switch back to HALF1 this much earlier than
+const unsigned long RET_SPLIT_EARLY_MS = -200;  // switch back to HALF1 this much earlier than
                                                // the outbound HALF2 time (safety margin)
 
 
 // ---------------- Shared tunables ----------------
-const float PENALTY_ATTACK  = 0.7;   // penalty rising (slowing down), ~20 ms
+const float PENALTY_ATTACK  = 0.9;   // penalty rising (slowing down), ~20 ms
 // Return leg, HALF1 only: how fast the slowdown kicks in. Fraction of the way to the
 // target per 5 ms step: 1.0 = full slowdown on the very next step (the max). Above 1
 // it overshoots and the slowdown flips between none and full every step.
@@ -99,7 +99,7 @@ const unsigned long START_DELAY_MS = 2000;  // starts this long after power-on (
 const int CROSSBAR_SENSORS = 6;    // this many sensors on the bar = bar
 const int BAR_THRESHOLD    = 450;  // sensor above this (0-1000) counts as on the bar
 const unsigned long BAR_WINDOW_MS = 12;  // a sensor counts if it was on the bar this recently
-const int CROSSBAR_SAMPLES = 2;    // for this many consecutive reads (~2.6 ms each)
+const int CROSSBAR_SAMPLES = 1;    // for this many consecutive reads (~2.6 ms each)
 const unsigned long BAR_ARM_OUT_MS = 10000;  // outbound: don't look for the bar before this
 const unsigned long BAR_ARM_RET_MS = 12000;  // return (from the end of the 180): same
 // Backup: line gone this long after the BAR_ARM time = ran past the bar (0 = off).
@@ -110,10 +110,10 @@ const unsigned long END_LOST_MS = 0;
 const int LOST_THRESHOLD   = 200;  // all sensors below this (0-1000) = line lost
 const int BLACK_THRESHOLD  = 700;  // sensor above this counts as black (spin only)
 
-const int  TURN_SPEED      = 120;   // PWM for each wheel during the 180 deg spin
-const long TURN_MIN_COUNTS = 300;  // encoder counts per wheel before looking for the line (~150 deg)
-const long TURN_MAX_COUNTS = 450;  // stop looking and go back to tracking (~225 deg)
-const unsigned long TURN_PAUSE_MS   = 0;   // settle before and after the spin
+const int  TURN_SPEED      = 255;   // PWM for each wheel during the 180 deg spin
+const long TURN_COUNTS     = 280;  // encoder counts per wheel for the 180 (lower = turns less)
+const unsigned long BAR_PAUSE_MS    = 50;  // stopped at the end bar this long before the spin
+const unsigned long TURN_PAUSE_MS   = 0;   // settle after the spin
 const unsigned long TURN_TIMEOUT_MS = 4000;  // in case the wheels stall or an encoder is dead
 
 // ---------------- Fixed calibration (raw IR values, sensor 0 = rightmost) ----------------
@@ -306,7 +306,7 @@ void startTurn() {
 #endif
   digitalWrite(RED_LED, LOW);
   digitalWrite(BLUE_LED, HIGH);
-  delay(TURN_PAUSE_MS);
+  delay(BAR_PAUSE_MS);
   resetEncoderCount_left();
   resetEncoderCount_right();
   drive(-TURN_SPEED, TURN_SPEED);
@@ -335,12 +335,10 @@ void turningStep() {
   lastLoopUs = now;
   digitalWrite(LED1, (millis() / 100) % 2);  // heartbeat: blinking = loop still running
 
-  readLine();
+  // Fixed spin: go by the encoders only, don't look for the line
   long turned = (labs(getEncoderCount_left()) + labs(getEncoderCount_right())) / 2;
-  bool lineCentered = norm[3] > BLACK_THRESHOLD || norm[4] > BLACK_THRESHOLD;
 
-  if ((turned >= TURN_MIN_COUNTS && lineCentered) || turned >= TURN_MAX_COUNTS ||
-      millis() - turnStartMs > TURN_TIMEOUT_MS) {
+  if (turned >= TURN_COUNTS || millis() - turnStartMs > TURN_TIMEOUT_MS) {
     finishTurn();
   }
 }
