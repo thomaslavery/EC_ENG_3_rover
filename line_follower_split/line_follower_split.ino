@@ -38,9 +38,13 @@
  *
  * LEDs (to tell why it stopped):
  *   red LED1 (P1.0) blinking fast  - tracking loop is running (heartbeat)
- *   RGB red solid                  - using HALF2 tuning (off = HALF1), to check the split
- *   RGB blue solid                 - spinning 180 or on the return leg (red + blue = magenta)
- *   RGB green solid                - stopped: saw the second crossbar
+ *   RGB color = which section it's in, to check the splits:
+ *     blue     - outbound, HALF1 (start bar -> middle)
+ *     red      - outbound, HALF2 (middle -> end bar)
+ *     white    - spinning 180
+ *     yellow   - return, HALF2 (end bar -> middle)
+ *     cyan     - return, RET_HALF1 (middle -> start bar)
+ *     green    - stopped: saw the second crossbar
  *   RGB red blinking               - back in WAIT, i.e. the board reset (brownout?)
  *   heartbeat frozen, no green     - the code hung
  * Once stopped, Serial (9600) prints the reason and the last sensor reading every 1 s.
@@ -66,7 +70,7 @@ struct Tuning {
 // Both start as the line_follower.ino tuning: base = 100 + PENALTY_COEF * 50.
 //                       baseSpeed          penaltyCoef  kp    kd
 const Tuning HALF1 = { 110 + 2.2 * 50,      2.3,         0.032, 0.15 };  // start bar -> middle
-const Tuning HALF2 = { 120 + 2.3 * 50,      2.5,         0.04, 0.35 };  // middle -> end bar
+const Tuning HALF2 = { 120 + 2.3 * 50,      2.1,         0.04, 0.35 };  // middle -> end bar
 // Return leg only: used instead of HALF1 once the return switches back (middle -> start bar)
 const Tuning RET_HALF1 = { 110 + 2.5 * 50,  2.5,         0.05, 0.15 };
 
@@ -75,7 +79,7 @@ const unsigned long SPLIT_OUT_MS = 5000;  // outbound: switch HALF1 -> HALF2
 const unsigned long SPLIT_RET_MS = 8000;  // return (timed from the end of the 180): HALF2 -> HALF1
                                           // only used when AUTO_SPLIT_RET = 0
 #define AUTO_SPLIT_RET 1                  // 1 = return split from the outbound HALF2 time
-const unsigned long RET_SPLIT_EARLY_MS = -200;  // switch back to HALF1 this much earlier than
+const unsigned long RET_SPLIT_EARLY_MS = 0;  // switch back to HALF1 this much earlier than
                                                // the outbound HALF2 time (safety margin)
 
 
@@ -182,6 +186,13 @@ void drive(int left, int right) {
   setMotor(RIGHT_DIR, RIGHT_PWM, right);
 }
 
+// RGB LED: each true = that color on (red + green = yellow, green + blue = cyan, all = white)
+void setRGB(bool r, bool g, bool b) {
+  digitalWrite(RED_LED, r ? HIGH : LOW);
+  digitalWrite(GREEN_LED, g ? HIGH : LOW);
+  digitalWrite(BLUE_LED, b ? HIGH : LOW);
+}
+
 bool anyBumperPressed() {
   for (int i = 0; i < 6; i++) {
     if (digitalRead(BUMPERS[i]) == LOW) return true;
@@ -247,9 +258,7 @@ void stopCar(StopReason reason) {
   stopReason = reason;
   stopMs = millis();
   digitalWrite(LED1, LOW);
-  digitalWrite(RED_LED, LOW);
-  digitalWrite(BLUE_LED, LOW);
-  digitalWrite(GREEN_LED, reason == STOP_CROSSBAR ? HIGH : LOW);
+  setRGB(false, reason == STOP_CROSSBAR, false);  // green
 }
 
 void printSensors(float error) {
@@ -304,8 +313,7 @@ void startTurn() {
     splitRetMs = 0;  // never reached HALF2 on the way out: use HALF1 the whole way back
   }
 #endif
-  digitalWrite(RED_LED, LOW);
-  digitalWrite(BLUE_LED, HIGH);
+  setRGB(true, true, true);  // white = spinning
   delay(BAR_PAUSE_MS);
   resetEncoderCount_left();
   resetEncoderCount_right();
@@ -378,7 +386,9 @@ void trackingStep() {
   // Pick this half's tuning
   bool half2 = onHalf2();
   const Tuning &t = half2 ? HALF2 : (returning ? RET_HALF1 : HALF1);
-  digitalWrite(RED_LED, half2 ? HIGH : LOW);
+  // Section color: out H1 blue, out H2 red, return H2 yellow, return H1 cyan
+  if (!returning) setRGB(half2, false, !half2);
+  else            setRGB(half2, true, !half2);
 
 
   // PD with a lightly filtered derivative (P sees the raw error, no added lag)
