@@ -28,8 +28,9 @@
  * Operation:
  *   1. Put the car on the track, power on -> WAIT (red LED blinks, motors off).
  *   2. Exactly START_DELAY_MS (2 s) after power-on / reset it starts TRACKING.
- *   3. At the first bar (end of track) it brakes, spins 180 deg and follows the line back.
- *   4. At the next bar (start of track) it brakes and stops.
+ *   3. At the first bar (end of track) it brakes and stops (TURN_AROUND = 0).
+ *      With TURN_AROUND = 1 it spins 180 deg instead, follows the line back, and
+ *      brakes and stops at the next bar (start of track).
  *
  * LEDs:
  *   red LED1 (P1.0) blinking fast  - tracking loop is running (heartbeat)
@@ -79,7 +80,10 @@ const unsigned long BAR_ARM_RET_MS = 300;  // return (from the end of the 180): 
 // curve will count as the end.
 const unsigned long END_LOST_MS = 0;
 
-const int BRAKE_PWM = 150;                // reverse PWM for the brake pulse (0 = coast)
+// 0 = brake and stop at the first bar (one way, no 180). 1 = spin 180 and drive back.
+#define TURN_AROUND 0
+
+const int BRAKE_PWM = 150;               // reverse PWM for the brake pulse (0 = coast)
 const unsigned long BRAKE_MS = 60;        // brake pulse length
 
 // ---------------- Timing / misc ----------------
@@ -210,10 +214,10 @@ void startLeg() {
   mode = TRACKING;
 }
 
-void stopCar() {
+void stopCar(int leg) {
   brake();
   mode = STOPPED;
-  legMs[1] = millis() - trackStartMs;
+  legMs[leg] = millis() - trackStartMs;
   digitalWrite(LED1, LOW);
   digitalWrite(RED_LED, LOW);
   digitalWrite(BLUE_LED, LOW);
@@ -318,7 +322,7 @@ void trackingStep() {
     bool lineEnded = END_LOST_MS > 0 && lineLost && millis() - lostSinceMs >= END_LOST_MS;
     if (barHit || lineEnded) {
       legEnd[leg] = barHit ? "bar" : "line lost (missed the bar)";
-      if (returning) stopCar();
+      if (returning || !TURN_AROUND) stopCar(leg);
       else startTurn();
       return;
     }

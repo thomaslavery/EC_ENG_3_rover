@@ -1,0 +1,41 @@
+[
+ {
+  "scale": 1.0,
+  "viscous": 0.0024,
+  "success": 0.7333333333333333,
+  "mean": 25.983271626329,
+  "out_leg": 12857.5,
+  "ret_leg": 12711.5,
+  "fails": {
+   "jumped strand": 6,
+   "reversed": 7,
+   "missed start bar": 3
+  },
+  "top_speed": 0.8195942005194005,
+  "spin_deg": 177.19999549541606
+ },
+ {
+  "scale": 1.1,
+  "viscous": 0.0024,
+  "success": 0.9666666666666667,
+  "mean": 26.605714787076046,
+  "out_leg": 13193.0,
+  "ret_leg": 12999.0,
+  "fails": {
+   "jumped strand": 2
+  },
+  "top_speed": 0.8195942005194005,
+  "spin_deg": 177.19999549541606
+ },
+ {
+  "scale": 1.2,
+  "viscous": 0.0024,
+  "success": 1.0,
+  "mean": 27.679700628526636,
+  "out_leg": 13708.5,
+  "ret_leg": 13581.0,
+  "fails": {},
+  "top_speed": 0.8195942005194005,
+  "spin_deg": 177.19999549541606
+ }
+]

@@ -1,0 +1,25 @@
+current sketch   nominal (scale 1.10, 0.43 kg)    succ 1.00  mean 26.46 s  sd 0.54  fails {}
+current sketch   mass 0.39 kg                     succ 1.00  mean 26.51 s  sd 0.54  fails {}
+current sketch   battery 8.4 V (fresh NiMH)       succ 1.00  mean 28.00 s  sd 0.59  fails {}
+current sketch   spin fit alt (J 2.1e-4, brake 0.10) succ 0.99  mean 25.72 s  sd 0.55  fails {'missed start bar': 1}
+current sketch   halo 3 mm / 0.7 (thinner edge)   succ 0.96  mean 28.18 s  sd 1.26  fails {'jumped strand': 3, 'reversed': 1}
+current sketch   halo 6 mm / 0.7 (wider edge)     succ 0.99  mean 25.85 s  sd 0.48  fails {'jumped strand': 1}
+finalist 0       nominal (scale 1.10, 0.43 kg)    succ 1.00  mean 20.84 s  sd 0.48  fails {}
+finalist 0       mass 0.39 kg                     succ 0.99  mean 20.98 s  sd 0.45  fails {'reversed': 1}
+finalist 0       battery 8.4 V (fresh NiMH)       succ 1.00  mean 21.63 s  sd 0.41  fails {}
+finalist 0       spin fit alt (J 2.1e-4, brake 0.10) succ 0.99  mean 20.22 s  sd 0.49  fails {'off track': 1}
+finalist 0       halo 3 mm / 0.7 (thinner edge)   succ 1.00  mean 21.39 s  sd 0.48  fails {}
+finalist 0       halo 6 mm / 0.7 (wider edge)     succ 1.00  mean 20.58 s  sd 0.45  fails {}
+finalist 1       nominal (scale 1.10, 0.43 kg)    succ 1.00  mean 20.82 s  sd 0.45  fails {}
+finalist 1       mass 0.39 kg                     succ 1.00  mean 21.01 s  sd 0.49  fails {}
+finalist 1       battery 8.4 V (fresh NiMH)       succ 1.00  mean 21.64 s  sd 0.40  fails {}
+finalist 1       spin fit alt (J 2.1e-4, brake 0.10) succ 1.00  mean 20.23 s  sd 0.49  fails {}
+finalist 1       halo 3 mm / 0.7 (thinner edge)   succ 1.00  mean 21.41 s  sd 0.56  fails {}
+finalist 1       halo 6 mm / 0.7 (wider edge)     succ 1.00  mean 20.56 s  sd 0.44  fails {}
+finalist 2       nominal (scale 1.10, 0.43 kg)    succ 1.00  mean 20.79 s  sd 0.45  fails {}
+finalist 2       mass 0.39 kg                     succ 0.99  mean 20.95 s  sd 0.50  fails {'jumped strand': 1}
+finalist 2       battery 8.4 V (fresh NiMH)       succ 1.00  mean 21.59 s  sd 0.43  fails {}
+finalist 2       spin fit alt (J 2.1e-4, brake 0.10) succ 1.00  mean 20.17 s  sd 0.50  fails {}
+finalist 2       halo 3 mm / 0.7 (thinner edge)   succ 1.00  mean 21.35 s  sd 0.55  fails {}
+finalist 2       halo 6 mm / 0.7 (wider edge)     succ 1.00  mean 20.51 s  sd 0.44  fails {}
+wrote D:\D_coding\UCLA\ECE 3\EC_ENG_3_rover\sim\out\robust.json

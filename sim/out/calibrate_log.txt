@@ -1,0 +1,31 @@
+Spin (turn180_test from rest, nominal car):
+  PWM 255 cut at 280: 130 deg at cut -> 177 deg final (360 counts after coasting), spin 276 ms
+  PWM 255 cut at 290: 135 deg at cut -> 182 deg final (370 counts after coasting), spin 283 ms
+  PWM 170 cut at 410: 199 deg at cut -> 228 deg final (464 counts after coasting), spin 502 ms
+  PWM 170 cut at 430: 209 deg at cut -> 238 deg final (484 counts after coasting), spin 524 ms
+  PWM 170 cut at 450: 218 deg at cut -> 248 deg final (504 counts after coasting), spin 545 ms
+Straight line (nominal battery):
+  PWM 100: 1 m in 3.13 s, top 0.33 m/s, 95 % of top after 193 ms
+  PWM 175: 1 m in 1.80 s, top 0.58 m/s, 95 % of top after 227 ms
+  PWM 255: 1 m in 1.33 s, top 0.82 m/s, 95 % of top after 275 ms
+
+History (real firmware, time-based splits and BAR_ARM, 60 runs each):
+  1 ab15047                success 0.98  mean 32.24 s  std 0.77  out 15886.0  ret 15744.0  fails {'off track': 1}
+  2 df3ac14                success 1.00  mean 30.95 s  std 0.74  out 14912.5  ret 15376.5  fails {}
+  3 wc                     success 1.00  mean 30.62 s  std 0.73  out 14875.5  ret 15052.0  fails {}
+  4 wc                     success 0.03  mean 31.11 s  std 0.08  out 15340.5  ret 15244.5  fails {'off track': 58}
+  5 wc                     success 1.00  mean 30.22 s  std 0.66  out 14787.5  ret 15036.0  fails {}
+  6 wc                     success 1.00  mean 29.38 s  std 0.63  out 14802.0  ret 14246.5  fails {}
+  7 c56e35a                success 1.00  mean 30.24 s  std 0.71  out 15004.0  ret 14779.0  fails {}
+  8 stash (reverted)       success 1.00  mean 28.31 s  std 0.67  out 13901.5  ret 14117.5  fails {}
+  9 ce6cf92 current-best   success 1.00  mean 29.36 s  std 0.66  out 14588.5  ret 14405.5  fails {}
+  10 wc                    success 1.00  mean 28.76 s  std 0.67  out 14138.5  ret 14150.5  fails {}
+  11 working tree          success 0.98  mean 26.59 s  std 0.55  out 13185.0  ret 13010.0  fails {'jumped strand': 1}
+  Spearman(row index, sim mean time) = -0.92 (p=0.000); without the stash row: -0.93 (p=0.000)
+  (negative = later rows faster in the sim, as observed on the car)
+  track scale 0.9: current firmware success 0.30, mean 27.53 s, fails {'reversed': 21, 'off track': 12, 'jumped strand': 5, 'missed start bar': 4}
+  track scale 1.0: current firmware success 0.70, mean 25.59 s, fails {'missed start bar': 6, 'jumped strand': 4, 'reversed': 8}
+  track scale 1.1: current firmware success 0.98, mean 26.47 s, fails {'jumped strand': 1}
+  6-sensor 'bar' events away from the bars (current fw): {'out_events_per_run': 0.0, 'ret_events_per_run': 0.0, 'latest_out_ms': -1.0, 'latest_ret_ms': -1.0, 'latest_out_s': -1.0, 'latest_ret_s': -1.0, 'bar_out_ms': 13155.0, 'bar_ret_ms': 13055.5}
+  T3-T5 folds (outbound, current fw): {'frac_lost': 0.2099644128113879, 'min_speed': 0.11320546396631345, 'mean_speed': 0.2368404890462022, 'pivot_frac': 0.4555160142348754}
+wrote D:\D_coding\UCLA\ECE 3\EC_ENG_3_rover\sim\out\calibration.json

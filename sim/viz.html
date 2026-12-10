@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Line follower sim</title>
+<style>
+  :root { --bg:#16181d; --panel:#1f232a; --line:#2e333c; --fg:#e6e8eb; --dim:#9aa3ae; --acc:#4c8dff; --bad:#ff5a5a; --good:#3ddc84; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--fg); font:13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #app { display:grid; grid-template-columns: 330px 1fr; height:100vh; }
+  #side { overflow-y:auto; background:var(--panel); border-right:1px solid var(--line); padding:10px 12px 40px; }
+  #main { display:grid; grid-template-rows: auto 1fr 150px; min-width:0; min-height:0; }
+  h1 { font-size:15px; margin:2px 0 8px; }
+  h2 { font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--dim); margin:14px 0 6px; border-top:1px solid var(--line); padding-top:10px; }
+  h2 .chip { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:-1px; }
+  .row { display:grid; grid-template-columns: 92px 1fr 70px; gap:6px; align-items:center; margin:3px 0; }
+  .row label { color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .row input[type=range] { width:100%; accent-color:var(--acc); }
+  .row input[type=number] { width:70px; background:#12151a; color:var(--fg); border:1px solid var(--line); border-radius:4px; padding:2px 4px; font:inherit; }
+  .row.changed label { color:#ffd166; }
+  button, select { background:#2b313b; color:var(--fg); border:1px solid #3a414d; border-radius:5px; padding:5px 9px; font:inherit; cursor:pointer; }
+  button:hover { background:#353c48; }
+  button.primary { background:var(--acc); border-color:var(--acc); color:#fff; font-weight:600; }
+  button:disabled { opacity:.5; cursor:default; }
+  #presets { display:flex; flex-wrap:wrap; gap:5px; }
+  #presets button { padding:3px 7px; font-size:12px; }
+  #presets button.on { outline:2px solid var(--acc); }
+  #bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:8px 10px; border-bottom:1px solid var(--line); background:var(--panel); }
+  #bar .sep { width:1px; height:22px; background:var(--line); }
+  #scrub { flex:1; min-width:160px; accent-color:var(--acc); }
+  #tlabel { font-variant-numeric:tabular-nums; color:var(--dim); min-width:92px; }
+  #stage { position:relative; min-height:0; overflow:hidden; }
+  #track { position:absolute; inset:0; width:100%; height:100%; cursor:grab; }
+  #hud { position:absolute; left:10px; top:10px; background:rgba(15,17,21,.85); border:1px solid var(--line); border-radius:6px; padding:8px 10px; font-variant-numeric:tabular-nums; min-width:190px; pointer-events:none; }
+  #hud div { display:flex; justify-content:space-between; gap:12px; }
+  #hud span:first-child { color:var(--dim); }
+  #banner { position:absolute; left:50%; top:10px; transform:translateX(-50%); padding:8px 14px; border-radius:6px; font-weight:600; display:none; max-width:70%; text-align:center; }
+  #banner.ok { background:rgba(12,34,22,.92); border:1px solid var(--good); color:var(--good); display:block; }
+  #banner.bad { background:rgba(40,12,12,.92); border:1px solid var(--bad); color:var(--bad); display:block; }
+  #banner.info { background:rgba(18,26,44,.92); border:1px solid var(--acc); color:#cfe0ff; display:block; }
+  #many { position:absolute; left:10px; top:200px; background:rgba(15,17,21,.9); border:1px solid var(--line); border-radius:6px; padding:8px 10px; display:none; font-variant-numeric:tabular-nums; max-width:300px; }
+  #legend { position:absolute; right:10px; bottom:10px; background:rgba(15,17,21,.85); border:1px solid var(--line); border-radius:6px; padding:6px 9px; font-size:12px; pointer-events:none; }
+  #legend i { display:inline-block; width:10px; height:10px; border-radius:50%; margin:0 5px 0 0; vertical-align:-1px; }
+  #plots { display:grid; grid-template-columns:1fr 1fr; gap:6px; padding:6px; border-top:1px solid var(--line); background:var(--panel); }
+  #plots canvas { width:100%; height:100%; background:#12151a; border-radius:4px; cursor:crosshair; }
+  #cpp { width:100%; height:190px; background:#12151a; color:#cfe0ff; border:1px solid var(--line); border-radius:4px; font:12px/1.35 ui-monospace, Consolas, monospace; display:none; margin-top:6px; }
+  .note { color:var(--dim); font-size:12px; margin:4px 0; }
+  .warn { color:#ffd166; }
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="side">
+    <h1>Line follower sim</h1>
+    <div class="note">Sliders = the sketch's constants. <b>Play</b> runs one simulation with them, then animates it.</div>
+    <h2>Presets</h2>
+    <div id="presets"></div>
+    <h2>Model</h2>
+    <div id="model"></div>
+    <div class="row"><label>Variance</label><label style="color:var(--fg)"><input type="checkbox" id="variance" checked> Monte Carlo car</label><span></span></div>
+    <div id="sliders"></div>
+    <h2>Export</h2>
+    <button id="copy">Copy as C++ constants</button>
+    <textarea id="cpp" readonly></textarea>
+  </aside>
+  <section id="main">
+    <div id="bar">
+      <button id="play" class="primary">▶ Play</button>
+      <button id="pause" disabled>⏸ Pause</button>
+      <select id="speed" title="playback speed">
+        <option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option>
+        <option value="2">2×</option><option value="4">4×</option><option value="8">8×</option>
+      </select>
+      <input type="range" id="scrub" min="0" max="1000" value="0" step="1" disabled>
+      <span id="tlabel">0.00 / 0.00 s</span>
+      <span class="sep"></span>
+      <label><input type="checkbox" id="follow"> Follow car</label>
+      <button id="fit" title="show the whole track">Fit</button>
+      <span class="sep"></span>
+      <input type="number" id="nruns" value="100" min="1" max="2000" style="width:64px" class="num">
+      <button id="runmany">Run N</button>
+    </div>
+    <div id="stage">
+      <canvas id="track"></canvas>
+      <div id="hud">
+        <div><span>time</span><span id="h_t">–</span></div>
+        <div><span>section</span><span id="h_sec">–</span></div>
+        <div><span>speed</span><span id="h_v">–</span></div>
+        <div><span>line error</span><span id="h_err">–</span></div>
+        <div><span>PWM L / R</span><span id="h_lr">–</span></div>
+        <div><span>penalty</span><span id="h_pen">–</span></div>
+        <div><span>along track</span><span id="h_s">–</span></div>
+      </div>
+      <div id="banner"></div>
+      <div id="many"></div>
+      <div id="legend">
+        <div><i style="background:#1f5fff"></i>out HALF1</div><div><i style="background:#ff2020"></i>out HALF2</div>
+        <div><i style="background:#ffffff"></i>spin</div><div><i style="background:#ffd800"></i>return HALF2</div>
+        <div><i style="background:#00e5ff"></i>return RET_HALF1</div><div><i style="background:#3ddc84"></i>stopped at start bar</div>
+      </div>
+    </div>
+    <div id="plots"><canvas id="pv"></canvas><canvas id="pe"></canvas></div>
+  </section>
+</div>
+<script>
+"use strict";
+const SEC_COL = ["#1f5fff", "#ff2020", "#ffffff", "#ffd800", "#00e5ff"];
+const SEC_NAME = ["out HALF1", "out HALF2", "spin", "return HALF2", "return RET_HALF1"];
+const GREEN = "#3ddc84";
+const TUN = [["HALF1", "#1f5fff", "HALF1 (out, start → split)"], ["HALF2", "#ff2020", "HALF2 (both legs, middle)"],
+             ["RET_HALF1", "#00e5ff", "RET_HALF1 (return, split → start)"]];
+const TUN_FIELDS = [["base", "baseSpeed", 0, 320, 1], ["pen", "penaltyCoef", 0, 4, 0.05], ["kp", "kp", 0, 0.12, 0.001], ["kd", "kd", 0, 1, 0.01]];
+const GROUPS = [
+  ["Splits and bar arming", null, [
+    ["SPLIT_OUT_MS", "SPLIT_OUT", 0, 15000, 10], ["RET_SPLIT_EARLY_MS", "RET_EARLY", -3000, 6000, 10],
+    ["BAR_ARM_OUT_MS", "BAR_ARM_OUT", 0, 20000, 100], ["BAR_ARM_RET_MS", "BAR_ARM_RET", 0, 20000, 100]]],
+  ["Penalty filter", null, [
+    ["PENALTY_ATTACK", "ATTACK", 0, 1, 0.01], ["RET_HALF1_PENALTY_ATTACK", "RET_ATTACK", 0, 1, 0.01],
+    ["PENALTY_RELEASE", "RELEASE", 0, 0.5, 0.005]]],
+  ["180° spin", "#ffffff", [
+    ["TURN_SPEED", "TURN_SPEED", 0, 255, 1], ["TURN_COUNTS", "TURN_COUNTS", 100, 600, 1], ["BAR_PAUSE_MS", "BAR_PAUSE", 0, 500, 5]]],
+];
+const MODEL = [["scale", "track scale", 0.9, 1.3, 0.01], ["v_oc", "battery V", 6, 10, 0.1], ["seed", "random seed", 1, 100000, 1]];
+
+const $ = (id) => document.getElementById(id);
+let INIT = null, vals = {}, base = {}, model = {}, run = null, img = null, imgScale = null;
+const view = { cx: 0, cy: 0, z: 1 };   // view centre in page mm, zoom in px per page mm
+const anim = { t: 0, playing: false, last: 0, idx: 0 };
+
+// ---------------------------------------------------------------- sidebar
+function sliderRow(parent, key, label, lo, hi, step, store, onchange) {
+  const row = document.createElement("div"); row.className = "row";
+  row.innerHTML = `<label title="${key}">${label}</label><input type="range" min="${lo}" max="${hi}" step="${step}"><input type="number" step="${step}">`;
+  const [r, n] = row.querySelectorAll("input");
+  const set = (v, from) => {
+    v = Number(v); if (!isFinite(v)) return;
+    store[key] = v;
+    if (from !== r) r.value = v;
+    if (from !== n) n.value = +v.toFixed(5);
+    row.classList.toggle("changed", store === vals && base[key] !== undefined && Math.abs(base[key] - v) > 1e-9);
+    onchange && onchange(key, v);
+  };
+  r.addEventListener("input", () => set(r.value, r));
+  n.addEventListener("change", () => set(n.value, n));
+  row._set = set;
+  parent.appendChild(row);
+  return row;
+}
+const rows = {}, mrows = {};
+function buildSidebar() {
+  const S = $("sliders");
+  for (const [name, col, title] of TUN) {
+    const h = document.createElement("h2"); h.innerHTML = `<span class="chip" style="background:${col}"></span>${title}`; S.appendChild(h);
+    for (const [f, lab, lo, hi, st] of TUN_FIELDS) rows[`${name}_${f}`] = sliderRow(S, `${name}_${f}`, lab, lo, hi, st, vals, onParam);
+  }
+  for (const [title, col, items] of GROUPS) {
+    const h = document.createElement("h2"); h.innerHTML = (col ? `<span class="chip" style="background:${col}"></span>` : "") + title; S.appendChild(h);
+    for (const [k, lab, lo, hi, st] of items) rows[k] = sliderRow(S, k, lab, lo, hi, st, vals, onParam);
+  }
+  const note = document.createElement("div"); note.className = "note"; note.id = "earlynote"; S.appendChild(note);
+  for (const [k, lab, lo, hi, st] of MODEL) mrows[k] = sliderRow($("model"), k, lab, lo, hi, st, model, () => {});
+}
+function onParam(k, v) {
+  if (k === "RET_SPLIT_EARLY_MS") $("earlynote").innerHTML = v < 0 ? '<span class="warn">RET_SPLIT_EARLY_MS &lt; 0: change its type to <code>long</code> in the sketch.</span>' : "";
+  if (k.endsWith("_base") && v > 255) rows[k].title = "clips at 255 on straights";
+}
+function loadPreset(p, btn) {
+  base = { ...p.values };
+  for (const [k, v] of Object.entries(p.values)) rows[k] && rows[k]._set(v);
+  document.querySelectorAll("#presets button").forEach(b => b.classList.toggle("on", b === btn));
+}
+
+// ---------------------------------------------------------------- C++ export
+function fmt(v, d) { return (+v.toFixed(d)).toString(); }
+function cpp() {
+  const T = (n, c) => `const Tuning ${n} = { ${fmt(vals[n + "_base"], 1)}, ${fmt(vals[n + "_pen"], 3)}, ${fmt(vals[n + "_kp"], 4)}, ${fmt(vals[n + "_kd"], 3)} };${c}`;
+  const early = Math.round(vals.RET_SPLIT_EARLY_MS);
+  return [
+    "//                       baseSpeed  penaltyCoef  kp     kd",
+    T("HALF1", "  // start bar -> middle"), T("HALF2", "  // middle -> end bar"), T("RET_HALF1", ""), "",
+    `const unsigned long SPLIT_OUT_MS = ${Math.round(vals.SPLIT_OUT_MS)};`,
+    (early < 0 ? `const long RET_SPLIT_EARLY_MS = ${early};  // negative: type must be long` : `const unsigned long RET_SPLIT_EARLY_MS = ${early};`),
+    `const float PENALTY_ATTACK  = ${fmt(vals.PENALTY_ATTACK, 3)};`,
+    `const float RET_HALF1_PENALTY_ATTACK = ${fmt(vals.RET_HALF1_PENALTY_ATTACK, 3)};`,
+    `const float PENALTY_RELEASE = ${fmt(vals.PENALTY_RELEASE, 4)};`,
+    `const unsigned long BAR_ARM_OUT_MS = ${Math.round(vals.BAR_ARM_OUT_MS)};`,
+    `const unsigned long BAR_ARM_RET_MS = ${Math.round(vals.BAR_ARM_RET_MS)};`,
+    `const int  TURN_SPEED      = ${Math.round(vals.TURN_SPEED)};`,
+    `const long TURN_COUNTS     = ${Math.round(vals.TURN_COUNTS)};`,
+    `const unsigned long BAR_PAUSE_MS    = ${Math.round(vals.BAR_PAUSE_MS)};`,
+  ].join("\n");
+}
+$("copy").onclick = async () => {
+  const t = cpp(), ta = $("cpp");
+  ta.value = t; ta.style.display = "block"; ta.select();
+  try { await navigator.clipboard.writeText(t); $("copy").textContent = "Copied ✓"; }
+  catch { document.execCommand && document.execCommand("copy"); $("copy").textContent = "Copied (from the box)"; }
+  setTimeout(() => $("copy").textContent = "Copy as C++ constants", 1800);
+};
+
+// ---------------------------------------------------------------- server calls
+function payload() { return { values: { ...vals }, model: { scale: model.scale, v_oc: model.v_oc, seed: Math.round(model.seed), variance: $("variance").checked } }; }
+async function post(url, body) {
+  const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const j = await r.json(); if (j.error) throw new Error(j.error); return j;
+}
+function banner(cls, html) { const b = $("banner"); b.className = cls; b.innerHTML = html; }
+async function ensureImage(scale) {
+  if (img && imgScale === scale) return;
+  img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = `/track.png?scale=${scale}`; });
+  imgScale = scale;
+}
+$("play").onclick = async () => {
+  if (run && anim.playing === false && anim.t > 0 && anim.t < tEnd() && !dirty()) { anim.playing = true; anim.last = performance.now(); setButtons(); return; }
+  $("play").disabled = true; banner("info", "Calculating…");
+  try {
+    const p = payload();
+    const [r] = await Promise.all([post("/api/run", p), ensureImage(p.model.scale)]);
+    run = r; run._sig = JSON.stringify(p);
+    $("scrub").disabled = false; $("scrub").max = Math.round(tEnd() * 100);
+    anim.t = 0; anim.idx = 0; anim.playing = true; anim.last = performance.now();
+    banner("", ""); drawPlotsStatic(); setButtons();
+    if (!$("follow").checked) fitView();
+  } catch (e) { banner("bad", "Error: " + e.message); }
+  $("play").disabled = false;
+};
+$("pause").onclick = () => { if (run && anim.t >= tEnd()) anim.t = 0; anim.playing = !anim.playing; anim.last = performance.now(); setButtons(); };
+$("runmany").onclick = async () => {
+  const n = Math.max(1, Math.min(2000, +$("nruns").value || 100)), m = $("many");
+  $("runmany").disabled = true; m.style.display = "block"; m.innerHTML = `Running ${n} simulations…`;
+  try {
+    const r = await post("/api/many", { ...payload(), n });
+    const f = Object.entries(r.fails).map(([k, v]) => `${k}: ${v}`).join("<br>") || "none";
+    m.innerHTML = `<b>${n} runs</b> (seeds ${Math.round(model.seed)}…${Math.round(model.seed) + n - 1})<br>
+      success <b style="color:${r.success >= 0.95 ? "var(--good)" : "var(--bad)"}">${(100 * r.success).toFixed(1)} %</b><br>
+      ${r.mean != null ? `round trip <b>${r.mean.toFixed(2)} s</b> ± ${(r.sd || 0).toFixed(2)} (best ${r.best.toFixed(2)}, p90 ${(r.p90 || r.mean).toFixed(2)})<br>
+      legs out ${(r.out_leg_ms / 1000).toFixed(2)} s / return ${(r.ret_leg_ms / 1000).toFixed(2)} s<br>` : ""}
+      <span style="color:var(--dim)">failures:</span><br>${f}`;
+  } catch (e) { m.innerHTML = `<span style="color:var(--bad)">Error: ${e.message}</span>`; }
+  $("runmany").disabled = false;
+};
+function dirty() { return run && run._sig !== JSON.stringify(payload()); }
+function setButtons() { $("pause").disabled = !run; $("pause").textContent = anim.playing ? "⏸ Pause" : (run && anim.t >= tEnd() ? "↺ Replay" : "▶ Resume"); }
+const tEnd = () => run && run.log.t.length ? run.log.t[run.log.t.length - 1] : 0;
+
+// ---------------------------------------------------------------- view
+const cv = $("track"), ctx = cv.getContext("2d");
+function resize() {
+  for (const c of [cv, $("pv"), $("pe")]) { const r = c.getBoundingClientRect(); c.width = Math.max(10, r.width * devicePixelRatio); c.height = Math.max(10, r.height * devicePixelRatio); }
+  drawPlotsStatic();
+}
+function fitView() {
+  if (!INIT) return; const W = INIT.page.W_mm, H = INIT.page.H_mm;
+  view.z = Math.min(cv.width / W, cv.height / H) * 0.98; view.cx = W / 2; view.cy = H / 2;
+}
+const sx = (x) => (x - view.cx) * view.z + cv.width / 2;
+const sy = (y) => (view.cy - y) * view.z + cv.height / 2;
+let drag = null;
+cv.addEventListener("mousedown", (e) => { drag = { x: e.clientX, y: e.clientY, cx: view.cx, cy: view.cy }; cv.style.cursor = "grabbing"; });
+window.addEventListener("mouseup", () => { drag = null; cv.style.cursor = "grab"; });
+window.addEventListener("mousemove", (e) => {
+  if (!drag) return; $("follow").checked = false;
+  view.cx = drag.cx - (e.clientX - drag.x) * devicePixelRatio / view.z;
+  view.cy = drag.cy + (e.clientY - drag.y) * devicePixelRatio / view.z;
+});
+cv.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  const r = cv.getBoundingClientRect(), px = (e.clientX - r.left) * devicePixelRatio, py = (e.clientY - r.top) * devicePixelRatio;
+  const mx = (px - cv.width / 2) / view.z + view.cx, my = view.cy - (py - cv.height / 2) / view.z;
+  const f = Math.exp(-e.deltaY * 0.0015); view.z = Math.max(0.1, Math.min(40, view.z * f));
+  view.cx = mx - (px - cv.width / 2) / view.z; view.cy = my + (py - cv.height / 2) / view.z;
+}, { passive: false });
+cv.addEventListener("dblclick", fitView);
+$("fit").onclick = () => { $("follow").checked = false; fitView(); };
+$("follow").addEventListener("change", () => { if ($("follow").checked) view.z = Math.min(cv.width, cv.height) / 600; });   // ~600 mm across
+
+function idxAt(t) {
+  const T = run.log.t; let lo = 0, hi = T.length - 1;
+  if (t <= T[0]) return 0; if (t >= T[hi]) return hi;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (T[m] <= t) lo = m; else hi = m; }
+  return lo;
+}
+
+function drawTrack() {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = "#0b0c0f"; ctx.fillRect(0, 0, cv.width, cv.height);
+  if (!INIT) return;
+  const W = INIT.page.W_mm, H = INIT.page.H_mm;
+  if (img) {
+    ctx.imageSmoothingEnabled = view.z < 4;
+    ctx.globalAlpha = 0.9; ctx.drawImage(img, sx(0), sy(H), W * view.z, H * view.z); ctx.globalAlpha = 1;
+  }
+  ctx.font = `${Math.max(11, 12 * devicePixelRatio)}px system-ui`; ctx.fillStyle = "#8fa3ff";
+  for (const [k, [x, y]] of Object.entries(INIT.labels)) ctx.fillText(k, sx(x) + 8, sy(y) - 8);
+}
+function drawTrail(i) {
+  const L = run.log; if (i < 1) return;
+  ctx.lineWidth = Math.max(1.5, 2.2 * devicePixelRatio); ctx.lineJoin = "round";
+  let col = SEC_COL[L.sec[0]]; ctx.beginPath(); ctx.moveTo(sx(L.x[0]), sy(L.y[0]));
+  for (let k = 1; k <= i; k++) {
+    const c = SEC_COL[L.sec[k]];
+    if (c !== col) { ctx.strokeStyle = col; ctx.stroke(); ctx.beginPath(); ctx.moveTo(sx(L.x[k - 1]), sy(L.y[k - 1])); col = c; }
+    ctx.lineTo(sx(L.x[k]), sy(L.y[k]));
+  }
+  ctx.strokeStyle = col; ctx.stroke();
+}
+function drawCar(x, y, psi, led) {
+  const c = INIT.car, s = run.scale, mm = view.z / s;        // px per real mm
+  ctx.save(); ctx.translate(sx(x), sy(y)); ctx.rotate(-psi); ctx.scale(mm, mm);
+  ctx.fillStyle = "rgba(40,60,110,0.30)"; ctx.strokeStyle = "#1b2233"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(0, 0, c.chassis_diam_mm / 2, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#2a2d33"; ctx.strokeStyle = "#cfd3da";
+  for (const sgn of [1, -1]) { ctx.beginPath(); ctx.rect(-c.wheel_diam_mm / 2, sgn * c.track_width_mm / 2 - 4, c.wheel_diam_mm, 8); ctx.fill(); ctx.stroke(); }
+  ctx.strokeStyle = "#9ad"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(c.ahead_mm, -3.5 * c.pitch_mm - 4); ctx.lineTo(c.ahead_mm, 3.5 * c.pitch_mm + 4); ctx.stroke();
+  ctx.fillStyle = "#ff4fd8";
+  for (let k = 0; k < 8; k++) { ctx.beginPath(); ctx.arc(c.ahead_mm, (k - 3.5) * c.pitch_mm, 2.6, 0, 2 * Math.PI); ctx.fill(); }
+  ctx.fillStyle = led; ctx.strokeStyle = "#000"; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(-20, 0, 9, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+function drawFail() {
+  if (!run || !run.fail) return;
+  const [x, y] = run.fail.center_xy, r = 10 * devicePixelRatio;
+  ctx.strokeStyle = "#ff3b3b"; ctx.lineWidth = 3 * devicePixelRatio;
+  ctx.beginPath(); ctx.moveTo(sx(x) - r, sy(y) - r); ctx.lineTo(sx(x) + r, sy(y) + r); ctx.moveTo(sx(x) + r, sy(y) - r); ctx.lineTo(sx(x) - r, sy(y) + r); ctx.stroke();
+}
+
+// ---------------------------------------------------------------- plots
+function plotFrame(c, title, lo, hi) {
+  const g = c.getContext("2d"), W = c.width, H = c.height, pad = 30 * devicePixelRatio;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H);
+  g.font = `${11 * devicePixelRatio}px system-ui`; g.fillStyle = "#9aa3ae"; g.fillText(title, pad, 13 * devicePixelRatio);
+  return { g, W, H, pad, X: (t) => pad + (W - pad - 6) * t / tEnd(), Y: (v) => H - 14 * devicePixelRatio - (H - 34 * devicePixelRatio) * (v - lo) / (hi - lo), lo, hi };
+}
+let plotCache = {};
+function drawPlotsStatic() {
+  if (!run) return;
+  const L = run.log;
+  for (const [id, key, title, lo, hi, unit] of [["pv", "v", "speed [m/s]", -0.1, 1.0, ""], ["pe", "err", "line error (±3500 = lost)", -3700, 3700, ""]]) {
+    const c = $(id), f = plotFrame(c, title, lo, hi), g = f.g;
+    g.strokeStyle = "#2e333c"; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(f.pad, f.Y(0)); g.lineTo(f.W - 6, f.Y(0)); g.stroke();
+    g.fillStyle = "#6b7480";
+    for (let s = 0; s <= tEnd(); s += 5) { g.fillText(s + " s", f.X(s) - 8, f.H - 2); }
+    g.lineWidth = 1.4 * devicePixelRatio;
+    let col = null;
+    for (let k = 1; k < L.t.length; k++) {
+      const cc = SEC_COL[L.sec[k]];
+      if (cc !== col) { if (col) g.stroke(); g.beginPath(); g.moveTo(f.X(L.t[k - 1]), f.Y(L[key][k - 1])); col = cc; g.strokeStyle = cc; }
+      g.lineTo(f.X(L.t[k]), f.Y(Math.max(lo, Math.min(hi, L[key][k]))));
+    }
+    g.stroke();
+    plotCache[id] = g.getImageData(0, 0, f.W, f.H);
+  }
+}
+function drawPlotCursor(t) {
+  for (const id of ["pv", "pe"]) {
+    const c = $(id), g = c.getContext("2d"); if (!plotCache[id]) continue;
+    g.putImageData(plotCache[id], 0, 0);
+    const x = 30 * devicePixelRatio + (c.width - 30 * devicePixelRatio - 6) * t / tEnd();
+    g.strokeStyle = "#ffffffaa"; g.lineWidth = 1; g.beginPath(); g.moveTo(x, 16 * devicePixelRatio); g.lineTo(x, c.height - 14 * devicePixelRatio); g.stroke();
+  }
+}
+for (const id of ["pv", "pe"]) $(id).addEventListener("click", (e) => {
+  if (!run) return; const c = $(id), r = c.getBoundingClientRect();
+  const x = (e.clientX - r.left) * devicePixelRatio, pad = 30 * devicePixelRatio;
+  anim.t = Math.max(0, Math.min(tEnd(), (x - pad) / (c.width - pad - 6) * tEnd())); anim.playing = false; setButtons();
+});
+$("scrub").addEventListener("input", () => { if (!run) return; anim.t = $("scrub").value / 100; anim.playing = false; setButtons(); });
+
+// ---------------------------------------------------------------- frame
+function hud(i, done) {
+  const L = run.log;
+  const sec = done && run.status === 0 ? `<span style="color:${GREEN}">stopped (done)</span>` : `<span style="color:${SEC_COL[L.sec[i]]}">${SEC_NAME[L.sec[i]]}</span>`;
+  $("h_t").textContent = L.t[i].toFixed(2) + " s"; $("h_sec").innerHTML = sec;
+  $("h_v").textContent = L.v[i].toFixed(2) + " m/s"; $("h_err").textContent = Math.round(L.err[i]);
+  $("h_lr").textContent = `${Math.round(L.left[i])} / ${Math.round(L.right[i])}`; $("h_pen").textContent = L.pen[i].toFixed(1);
+  $("h_s").textContent = L.s[i].toFixed(2) + " m";
+}
+function endBanner() {
+  if (run.status === 0)
+    banner("ok", `Round trip ${run.total.toFixed(2)} s &nbsp;·&nbsp; out ${(run.out_leg_ms / 1000).toFixed(2)} s, return ${(run.ret_leg_ms / 1000).toFixed(2)} s &nbsp;·&nbsp; seed ${run.seed}`);
+  else
+    banner("bad", `Failed: ${run.status_name} at ${run.fail.s_m.toFixed(2)} m along the track (t = ${tEnd().toFixed(2)} s) &nbsp;·&nbsp; seed ${run.seed}`);
+}
+function frame(now) {
+  if (run) {
+    if (anim.playing) {
+      anim.t += (now - anim.last) / 1000 * +$("speed").value; anim.last = now;
+      if (anim.t >= tEnd()) { anim.t = tEnd(); anim.playing = false; setButtons(); }
+    }
+    const i = idxAt(anim.t), done = anim.t >= tEnd() - 1e-9, L = run.log;
+    if ($("follow").checked) { view.cx = L.x[i]; view.cy = L.y[i]; }
+    drawTrack(); drawTrail(i); if (done) drawFail();
+    drawCar(L.x[i], L.y[i], L.psi[i], done && run.status === 0 ? GREEN : SEC_COL[L.sec[i]]);
+    hud(i, done); drawPlotCursor(anim.t);
+    $("scrub").value = Math.round(anim.t * 100); $("tlabel").textContent = `${anim.t.toFixed(2)} / ${tEnd().toFixed(2)} s`;
+    if (done) endBanner(); else if ($("banner").className !== "info") banner("", "");
+  } else drawTrack();
+  requestAnimationFrame(frame);
+}
+
+// ---------------------------------------------------------------- boot
+(async () => {
+  buildSidebar();
+  window.addEventListener("resize", resize);
+  banner("info", "Loading track and presets…");
+  try {
+    INIT = await (await fetch("/api/init")).json();
+    if (INIT.error) throw new Error(INIT.error);
+    mrows.scale._set(INIT.model.scale); mrows.v_oc._set(INIT.model.v_oc); mrows.seed._set(1);
+    const P = $("presets");
+    INIT.presets.forEach((p, k) => { const b = document.createElement("button"); b.textContent = p.name; b.onclick = () => loadPreset(p, b); P.appendChild(b); if (k === 0) loadPreset(p, b); });
+    resize(); fitView(); await ensureImage(INIT.model.scale);
+    banner("info", "Set the sliders, then press ▶ Play");
+  } catch (e) { banner("bad", "Could not load: " + e.message); }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

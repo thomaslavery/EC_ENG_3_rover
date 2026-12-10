@@ -1,0 +1,134 @@
+# One config for the whole simulator: car, track, firmware timing, variance, GA.
+# Every physical value is tagged:
+#   [measured]  given by the user / known run data
+#   [datasheet] from a datasheet or the library source (still worth checking on the car)
+#   [assumed]   a nominal guess: results that depend on it are flagged in RESULTS.md
+#   [fitted]    chosen by the calibration search (sim/calibrate.py, RESULTS.md): the history rows
+#               that worked on the car must finish with the real BAR_ARM times (legs > 10 s / 12 s),
+#               and 255 PWM / 280 counts must spin close to 180 deg. MEASURE these if you can.
+# Units: SI (m, s, kg, V, A, N) unless the key says otherwise.
+
+[track]
+scale = 1.10             # [fitted] printed size / PDF size (uniform: line weight scales with the track).
+                         #   Fitted with motor.viscous_Nms to the one real anchor: current sketch ~26 s
+                         #   round trip timed after the start delay, battery at full charge
+                         #   (`python -m sim.laptime_fit`, out/laptime_fit_grid*.json). Faster cars
+                         #   (less loss) put the current sketch off track at HALF2 or past the start
+                         #   bar before BAR_ARM_RET 12 s, which the real car does not do. Final fit
+                         #   (with the grey edge and the spin fit): 1.10 -> 26.6 s, 97 %, return leg
+                         #   13.0 s; 1.00 -> 26.0 s but 73 %; 1.20 -> 27.7 s, 100 % (laptime_fit_final).
+                         #   PDF page is 30 x 72 in (1.83 m tall at 1.0 -> 2.01 m at 1.10); centerline
+                         #   START->TURNAROUND = 4.40 m at 1.0 -> 4.84 m. Black core 6.6-7.5 mm wide,
+                         #   core + darkest grey band 16 mm. User estimates (not measured): "about as
+                         #   tall as a person" (~1.7 m -> 0.93), line ~ one sensor pitch (9.5 mm).
+halo_mm = 4.0            # [fitted] grey edge each side of the black core, real mm, darkness falling linearly
+halo_dark = 0.7          #   from halo_dark at the core edge to paper white at halo_mm (halo_mm < 0 = raw PDF
+                         #   gradient, ~12 mm/side). The user remembers a thin grey edge; at scale 1.10 this
+                         #   gives a dark (> 50 %) line of ~9.8 mm = one sensor pitch, with a faint 3 mm fringe.
+                         #   Thinner edges make the sim car lose the line on straights: the current sketch
+                         #   then takes 37-42 s (1-3 mm), not the real ~26 s (out/halo_fit.json). 4 mm / 0.7:
+                         #   26.8 s, 100 %; 6 mm / 0.7: 26.1 s. The sensors may see grey toner darker in IR
+                         #   than the eye does, so the edge the sensors see can be wider than the one remembered.
+print_gamma = 1.0        # [assumed] printed reflectance = (file grey)^gamma; > 1 = dot gain darkens the halo
+ambient = 0.05           # [assumed] ambient/leakage light term of the RC sensor model
+reflect_var = 0.03       # [assumed] run-to-run std of black reflectance (toner/ink, lighting)
+tile_w_mm = 190.5        # [assumed] Poster Mode tile pitch on letter paper (7.5 in x 10 in, 0.5 in overlap)
+tile_h_mm = 254.0
+tile_shift_mm = 0.7      # [assumed] std of each sheet's misalignment (x and y) when taped together
+seam_gain = 0.0          # [assumed] reflectance change on tape seams (0 = off)
+
+[sensor]
+n = 8
+pitch_mm = 9.525         # [datasheet] Pololu #3672 "8-Channel QTRX Sensor Array for Romi/TI-RSLK MAX": 3/8 in pitch
+ahead_mm = 22.0          # [measured from photo] array ahead of the wheel axle: Pololu RSLK MAX underside
+                         #   photo, hub centres to the QTRX strip = 29 px x 0.76 mm/px (70 mm wheel = 92 px)
+                         #   = 22 +- 3 mm. (Was 41 mm [fitted] before this measurement.)
+lateral_offset_mm = 0.0  # [assumed] array offset to the left
+footprint_sigma_mm = 1.6 # [assumed] Gaussian footprint of each sensor at ~3 mm height
+timeout_us = 2500        # [datasheet] ECE3_Init: IR.setTimeout(2500)
+# Fixed calibration from the sketch (white -> minVal, black -> maxVal); black of the
+# saturated sensors is assumed to be black_ratio x white before the 2500 clip.
+black_ratio = 3.1        # [assumed] mean black/white raw ratio of sensors 2-4 (2488/794, 2139/657, 2046/702)
+noise_rel = 0.02         # [assumed] multiplicative read noise (std)
+noise_abs_us = 8.0       # [assumed] additive read noise (std, us)
+quant_us = 6.0           # [assumed] readPrivate polling-loop granularity (8 digitalReads + micros)
+
+[timing]
+# ECE3_read_IR -> QTRSensors::read(On) with dimmable emitters (library default _dimmable=true):
+#   emittersOn: wait 300 us, readPrivate: 10 us charge + full 2500 us loop (it never exits
+#   early), emittersOff: delayMicroseconds(1200). => ~4.01 ms per read, not 2.6 ms.
+read_us = 4010.0         # [datasheet] derived from the library source -- measure with a pin toggle
+read_sample_us = 1300.0  # [datasheet] time into the read when the sensors "see" the floor (mid-discharge)
+loop_overhead_us = 60.0  # [assumed] rest of loop() (readLine math, PD, analogWrite x2)
+jitter_rel = 0.01        # [assumed] per-read timing jitter (encoder ISRs stretch the delays)
+clock_err = 0.002        # [assumed] std of the crystal error (scales millis/micros)
+physics_dt = 0.00025     # 4 kHz integration (tire/slip dynamics need < ~1 ms)
+
+[chassis]
+mass = 0.43              # [assumed] with 6 AA, no bumpers. Parts estimate 0.385 +- 0.05 (RESULTS.md checks 0.39) -- weigh it
+yaw_inertia = 1.5e-3     # [fitted] kg m^2 (165 mm disc chassis, batteries near the center)
+track_width_mm = 141.0   # [assumed] Romi chassis wheel spacing -- measure
+wheel_diam_mm = 70.0     # [datasheet] Romi wheel 70 mm -- measure
+cg_behind_axle_mm = 21.0 # [fitted] (batteries + rear caster load)
+cg_height_mm = 25.0      # [assumed]
+caster_behind_axle_mm = 65.0  # [assumed] rear ball caster
+caster_mu = 0.06         # [fitted] ball caster drag coefficient (omni-directional)
+rolling_resist = 0.015   # [assumed] tire rolling resistance coefficient
+
+[tire]
+mu = 1.12                # [fitted] silicone tire on paper (peak)
+mu_slide_ratio = 0.95    # [fitted] sliding / peak friction
+slip_v0 = 0.01           # [assumed] m/s, slip-velocity scale near standstill
+slip_k = 0.14            # [fitted] slip ratio at ~peak force (brush-like saturation)
+
+[motor]
+# Pololu 120:1 mini plastic gearmotor (Romi/RSLK MAX) @4.5 V: 150 rpm free, 0.13 A free,
+# 1.25 A stall, 25 oz-in stall -> R, ke at the wheel, gearbox efficiency, friction.
+R_ohm = 3.6              # [datasheet] 4.5 V / 1.25 A
+driver_R_ohm = 0.28      # [datasheet] DRV8838 HS+LS Rds(on)
+ke = 0.2567              # [datasheet] V per wheel rad/s ((4.5 - 0.13*3.6) / 15.7)
+gear_eff = 0.55          # [datasheet] stall torque / (ke * I_stall)
+coulomb_Nm = 0.012       # [assumed] gearbox Coulomb friction at the wheel (free current split)
+viscous_Nms = 2.4e-3     # [fitted] gearbox viscous friction at the wheel. Sets top speed (0.82 m/s at PWM 255,
+                         #   9 V); fitted with track.scale to the real 26 s round trip of the current sketch.
+rotor_inertia = 4.0e-4   # [fitted] rotor + gears reflected to the wheel, kg m^2 (with brake_strength).
+brake_strength = 0.55    # [fitted] PWM 0 braking current / ideal slow-decay short (1 = ideal brake).
+                         #   Fitted to the real 180s: turn180_test 255 PWM, cut at 290 counts from rest =
+                         #   180 deg (sim 182), track spin after 50 ms brake, 255 / 280 ~180 (sim 178).
+                         #   The sim spin is nearly slip-free, so after the cut the wheels must keep turning
+                         #   ~70 counts. Less tire grip or more yaw inertia gave less rotation, not more.
+                         #   Rotor inertia alone (7e-4, ideal brake) also fits the spin but made the car
+                         #   jump strands in the T3-T5 hairpins (45-80 % success). J 2.1e-4 / brake 0.10 and
+                         #   3e-4 / 0.25 fit equally well (out/spin_fit.json); "stopped" counts printed by
+                         #   turn180_test (~365 predicted) would separate coast from slip.
+encoder_cpr = 360        # [datasheet] ISR on one edge of channel A: 12 CPR/4 * 120:1, signed (direction counted)
+pwm_deadband = 0         # [assumed] extra dead zone in PWM counts (friction already gives one)
+mismatch_std = 0.03      # [assumed] left/right motor gain mismatch (std)
+wheel_diam_std = 0.005   # [assumed] relative wheel diameter mismatch (std)
+
+[battery]
+cells = 6
+v_oc_min = 9.0           # [assumed] open-circuit voltage, per run ~ U(min, max). Fixed at full charge
+v_oc_max = 9.0           #   (user: "assume the battery is a constant at full power"): 6 fresh AA
+                         #   alkaline at ~1.5 V/cell once past the first minutes (9.3-9.6 V brand new).
+                         #   Fresh NiMH would be ~8.4 V. Sag under load comes from r_int_ohm.
+r_int_ohm = 0.9          # [assumed] 6 AA in series incl. holder/switch
+board_current_a = 0.12   # [assumed] LaunchPad + IR emitters
+
+[start]
+# Car placed on the line at the start bar, sensor array over the bar.
+s0_mm = 0.0              # [assumed] array position along the line at start (0 = bar center)
+s0_std_mm = 5.0          # [assumed]
+lat_std_mm = 3.0         # [assumed] lateral placement error of the array
+heading_std_deg = 3.0    # [assumed]
+
+[fail]
+lost_s = 0.6             # line not under the array this long = lost for good
+off_line_mm = 45.0       # array center further than this from the line = off the track
+bar_tol_mm = 60.0        # a bar trigger further than this from the real bar = false bar
+timeout_s = 60.0
+
+[mc]
+mu_std = 0.08            # tire friction relative std
+caster_mu_std = 0.3      # relative
+rotor_inertia_std = 0.05 # relative

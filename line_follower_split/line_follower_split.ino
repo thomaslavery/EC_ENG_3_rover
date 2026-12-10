@@ -69,22 +69,22 @@ struct Tuning {
 
 // Both start as the line_follower.ino tuning: base = 100 + PENALTY_COEF * 50.
 //                       baseSpeed          penaltyCoef  kp    kd
-const Tuning HALF1 = { 110 + 2.2 * 50,      2.3,         0.032, 0.15 };  // start bar -> middle
-const Tuning HALF2 = { 120 + 2.3 * 50,      2.1,         0.04, 0.35 };  // middle -> end bar
+const Tuning HALF1 = { 110 + 2.2 * 50,      2.1,         0.034, 0.15 };  // start bar -> middle
+const Tuning HALF2 = { 160 + 2.3 * 50,      1.8,         0.04, 0.35 };  // middle -> end bar
 // Return leg only: used instead of HALF1 once the return switches back (middle -> start bar)
-const Tuning RET_HALF1 = { 110 + 2.5 * 50,  2.5,         0.05, 0.15 };
+const Tuning RET_HALF1 = { 110 + 2.5 * 50,  2.1,         0.05, 0.15 };
 
 // ms from the start of each leg to the middle of the track
 const unsigned long SPLIT_OUT_MS = 5000;  // outbound: switch HALF1 -> HALF2
 const unsigned long SPLIT_RET_MS = 8000;  // return (timed from the end of the 180): HALF2 -> HALF1
                                           // only used when AUTO_SPLIT_RET = 0
 #define AUTO_SPLIT_RET 1                  // 1 = return split from the outbound HALF2 time
-const unsigned long RET_SPLIT_EARLY_MS = 0;  // switch back to HALF1 this much earlier than
+const unsigned long RET_SPLIT_EARLY_MS = 100;  // switch back to HALF1 this much earlier than
                                                // the outbound HALF2 time (safety margin)
 
 
 // ---------------- Shared tunables ----------------
-const float PENALTY_ATTACK  = 0.9;   // penalty rising (slowing down), ~20 ms
+const float PENALTY_ATTACK  = 1;   // penalty rising (slowing down), ~20 ms
 // Return leg, HALF1 only: how fast the slowdown kicks in. Fraction of the way to the
 // target per 5 ms step: 1.0 = full slowdown on the very next step (the max). Above 1
 // it overshoots and the slowdown flips between none and full every step.

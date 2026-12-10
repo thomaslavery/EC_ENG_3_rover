@@ -1,0 +1,166 @@
+[
+ {
+  "scale": 1.0,
+  "viscous": 0.0004,
+  "success": 0.016666666666666666,
+  "mean": 23.493510890841165,
+  "out_leg": 10567.0,
+  "ret_leg": 12723.0,
+  "fails": {
+   "off track": 43,
+   "missed start bar": 14,
+   "reversed": 1,
+   "jumped strand": 1
+  },
+  "top_speed": 1.061453587576543,
+  "spin_deg": 166.0345645525685
+ },
+ {
+  "scale": 1.0,
+  "viscous": 0.001,
+  "success": 0.11666666666666667,
+  "mean": 23.554704389552104,
+  "out_leg": 10870.0,
+  "ret_leg": 12332.0,
+  "fails": {
+   "missed start bar": 49,
+   "off track": 2,
+   "jumped strand": 1,
+   "reversed": 1
+  },
+  "top_speed": 0.9751326595001346,
+  "spin_deg": 163.7973248898265
+ },
+ {
+  "scale": 1.0,
+  "viscous": 0.0016,
+  "success": 0.5833333333333334,
+  "mean": 23.873353198326242,
+  "out_leg": 11214.0,
+  "ret_leg": 12372.0,
+  "fails": {
+   "missed start bar": 25
+  },
+  "top_speed": 0.9017912376036573,
+  "spin_deg": 161.69881182019282
+ },
+ {
+  "scale": 1.0,
+  "viscous": 0.0024,
+  "success": 0.9666666666666667,
+  "mean": 24.384154247986622,
+  "out_leg": 11736.0,
+  "ret_leg": 12260.5,
+  "fails": {
+   "missed start bar": 2
+  },
+  "top_speed": 0.8195942005194058,
+  "spin_deg": 158.59772394641328
+ },
+ {
+  "scale": 1.1,
+  "viscous": 0.0004,
+  "success": 0.0,
+  "mean": NaN,
+  "out_leg": NaN,
+  "ret_leg": NaN,
+  "fails": {
+   "off track": 45,
+   "missed start bar": 15
+  },
+  "top_speed": 1.061453587576543,
+  "spin_deg": 166.0345645525685
+ },
+ {
+  "scale": 1.1,
+  "viscous": 0.001,
+  "success": 0.11666666666666667,
+  "mean": 24.211124221853456,
+  "out_leg": 11407.0,
+  "ret_leg": 12207.0,
+  "fails": {
+   "missed start bar": 47,
+   "off track": 6
+  },
+  "top_speed": 0.9751326595001346,
+  "spin_deg": 163.7973248898265
+ },
+ {
+  "scale": 1.1,
+  "viscous": 0.0016,
+  "success": 0.4,
+  "mean": 24.494128193086038,
+  "out_leg": 11760.0,
+  "ret_leg": 12347.0,
+  "fails": {
+   "missed start bar": 36
+  },
+  "top_speed": 0.9017912376036573,
+  "spin_deg": 161.69881182019282
+ },
+ {
+  "scale": 1.1,
+  "viscous": 0.0024,
+  "success": 0.9833333333333333,
+  "mean": 25.104555242873392,
+  "out_leg": 12411.0,
+  "ret_leg": 12258.0,
+  "fails": {
+   "missed start bar": 1
+  },
+  "top_speed": 0.8195942005194058,
+  "spin_deg": 158.59772394641328
+ },
+ {
+  "scale": 1.2,
+  "viscous": 0.0004,
+  "success": 0.016666666666666666,
+  "mean": 23.948782765881276,
+  "out_leg": 11627.0,
+  "ret_leg": 12036.0,
+  "fails": {
+   "off track": 46,
+   "missed start bar": 13
+  },
+  "top_speed": 1.061453587576543,
+  "spin_deg": 166.0345645525685
+ },
+ {
+  "scale": 1.2,
+  "viscous": 0.001,
+  "success": 0.2833333333333333,
+  "mean": 24.59281947274877,
+  "out_leg": 12124.0,
+  "ret_leg": 12028.0,
+  "fails": {
+   "missed start bar": 39,
+   "off track": 4
+  },
+  "top_speed": 0.9751326595001346,
+  "spin_deg": 163.7973248898265
+ },
+ {
+  "scale": 1.2,
+  "viscous": 0.0016,
+  "success": 0.8333333333333334,
+  "mean": 25.017558511901402,
+  "out_leg": 12420.5,
+  "ret_leg": 12224.0,
+  "fails": {
+   "missed start bar": 10
+  },
+  "top_speed": 0.9017912376036573,
+  "spin_deg": 161.69881182019282
+ },
+ {
+  "scale": 1.2,
+  "viscous": 0.0024,
+  "success": 1.0,
+  "mean": 26.282613130974898,
+  "out_leg": 13119.5,
+  "ret_leg": 12833.5,
+  "fails": {},
+  "top_speed": 0.8195942005194058,
+  "spin_deg": 158.59772394641328
+ }
+]
