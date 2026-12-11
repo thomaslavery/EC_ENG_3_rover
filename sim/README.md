@@ -47,6 +47,7 @@ Only the standard library is added (`http.server`); there are no new packages.
 | Times back + BAR_ARM + time-based re-check | `python -m sim.convert` | 3 min |
 | Scale-robust final pick (scales 1.00 / 1.10 / 1.20) | `python -m sim.pick` | 6 min |
 | Scale / mass / battery robustness of the converted sets | `python -m sim.robust` | 3 min |
+| Dynamics refit for the measured 22 mm array (pass 1, then pass 2 around config.toml) | `python -m sim.refit` then `python -m sim.refit --local --tw 0.05 --out refit_local.json` | 10 + 10 min |
 | Lap-time fit (track scale x gearbox loss vs the real 26 s) | `python -m sim.laptime_fit --scales 1.0 1.1 1.2 --visc 2.4e-3 3e-3` | 2 min |
 | Plots | `python -m sim.plots` | 20 s |
 
@@ -74,7 +75,8 @@ print(M.summarize(sim.run_many(fw, range(100))))   # success rate, mean, std, p9
 | `ga.py` | GA with position-based section switching and position-armed bar detection |
 | `convert.py` | Position splits → `SPLIT_OUT_MS` / `RET_SPLIT_EARLY_MS` / BAR_ARM, re-checked with time switching |
 | `pick.py` | Runs each converted finalist at scales 1.00 / 1.10 / 1.20 and picks the one that stays >= 95 % everywhere |
-| `robust.py` | Re-checks the current sketch and the top converted sets for mass 0.39 kg, 8.4 V battery, the other scale fit |
+| `robust.py` | Re-checks the current sketch and the top converted sets for mass 0.39 kg, 8.4 V battery, array 19 / 25 mm, grey edge 3 / 6 mm, the pass-1 refit car |
+| `refit.py` | Random search for the car dynamics with the array fixed at the measured 22 mm (scores: sketch + history complete, real 180s, 26 s) |
 | `laptime_fit.py` | Grid used to fit `track.scale` and `motor.viscous_Nms` to the real 26 s round trip |
 | `viz.py`, `viz.html` | Interactive visualizer (local web page, port 8765) |
 | `plots.py` | `out/path_*.png`, `out/speed_vs_s.png`, `out/error_vs_time.png`, `out/ga_convergence.png` |

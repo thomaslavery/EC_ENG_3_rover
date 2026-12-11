@@ -1,25 +1,33 @@
-current sketch   nominal (scale 1.10, 0.43 kg)    succ 1.00  mean 26.46 s  sd 0.54  fails {}
-current sketch   mass 0.39 kg                     succ 1.00  mean 26.51 s  sd 0.54  fails {}
-current sketch   battery 8.4 V (fresh NiMH)       succ 1.00  mean 28.00 s  sd 0.59  fails {}
-current sketch   spin fit alt (J 2.1e-4, brake 0.10) succ 0.99  mean 25.72 s  sd 0.55  fails {'missed start bar': 1}
-current sketch   halo 3 mm / 0.7 (thinner edge)   succ 0.96  mean 28.18 s  sd 1.26  fails {'jumped strand': 3, 'reversed': 1}
-current sketch   halo 6 mm / 0.7 (wider edge)     succ 0.99  mean 25.85 s  sd 0.48  fails {'jumped strand': 1}
-finalist 0       nominal (scale 1.10, 0.43 kg)    succ 1.00  mean 20.84 s  sd 0.48  fails {}
-finalist 0       mass 0.39 kg                     succ 0.99  mean 20.98 s  sd 0.45  fails {'reversed': 1}
-finalist 0       battery 8.4 V (fresh NiMH)       succ 1.00  mean 21.63 s  sd 0.41  fails {}
-finalist 0       spin fit alt (J 2.1e-4, brake 0.10) succ 0.99  mean 20.22 s  sd 0.49  fails {'off track': 1}
-finalist 0       halo 3 mm / 0.7 (thinner edge)   succ 1.00  mean 21.39 s  sd 0.48  fails {}
-finalist 0       halo 6 mm / 0.7 (wider edge)     succ 1.00  mean 20.58 s  sd 0.45  fails {}
-finalist 1       nominal (scale 1.10, 0.43 kg)    succ 1.00  mean 20.82 s  sd 0.45  fails {}
-finalist 1       mass 0.39 kg                     succ 1.00  mean 21.01 s  sd 0.49  fails {}
-finalist 1       battery 8.4 V (fresh NiMH)       succ 1.00  mean 21.64 s  sd 0.40  fails {}
-finalist 1       spin fit alt (J 2.1e-4, brake 0.10) succ 1.00  mean 20.23 s  sd 0.49  fails {}
-finalist 1       halo 3 mm / 0.7 (thinner edge)   succ 1.00  mean 21.41 s  sd 0.56  fails {}
-finalist 1       halo 6 mm / 0.7 (wider edge)     succ 1.00  mean 20.56 s  sd 0.44  fails {}
-finalist 2       nominal (scale 1.10, 0.43 kg)    succ 1.00  mean 20.79 s  sd 0.45  fails {}
-finalist 2       mass 0.39 kg                     succ 0.99  mean 20.95 s  sd 0.50  fails {'jumped strand': 1}
-finalist 2       battery 8.4 V (fresh NiMH)       succ 1.00  mean 21.59 s  sd 0.43  fails {}
-finalist 2       spin fit alt (J 2.1e-4, brake 0.10) succ 1.00  mean 20.17 s  sd 0.50  fails {}
-finalist 2       halo 3 mm / 0.7 (thinner edge)   succ 1.00  mean 21.35 s  sd 0.55  fails {}
-finalist 2       halo 6 mm / 0.7 (wider edge)     succ 1.00  mean 20.51 s  sd 0.44  fails {}
+current sketch   nominal (scale 1.10, 0.43 kg)    succ 1.00  mean 26.60 s  sd 0.56  fails {}
+current sketch   mass 0.39 kg                     succ 1.00  mean 26.54 s  sd 0.53  fails {}
+current sketch   battery 8.4 V (fresh NiMH)       succ 1.00  mean 28.13 s  sd 0.57  fails {}
+current sketch   array 19 mm (photo -3 mm)        succ 0.97  mean 27.32 s  sd 0.58  fails {'reversed': 2, 'jumped strand': 1}
+current sketch   array 25 mm (photo +3 mm)        succ 1.00  mean 26.05 s  sd 0.59  fails {}
+current sketch   pass-1 refit car (J 2.4e-4, brake 0.16) succ 0.95  mean 28.14 s  sd 0.50  fails {'jumped strand': 1, 'reversed': 4}
+current sketch   halo 3 mm / 0.7 (thinner edge)   succ 1.00  mean 28.22 s  sd 1.03  fails {}
+current sketch   halo 6 mm / 0.7 (wider edge)     succ 1.00  mean 25.89 s  sd 0.52  fails {}
+finalist 0       nominal (scale 1.10, 0.43 kg)    succ 1.00  mean 19.48 s  sd 0.39  fails {}
+finalist 0       mass 0.39 kg                     succ 1.00  mean 19.52 s  sd 0.40  fails {}
+finalist 0       battery 8.4 V (fresh NiMH)       succ 1.00  mean 20.62 s  sd 0.42  fails {}
+finalist 0       array 19 mm (photo -3 mm)        succ 0.98  mean 19.94 s  sd 0.38  fails {'reversed': 1, 'off track': 1}
+finalist 0       array 25 mm (photo +3 mm)        succ 1.00  mean 19.09 s  sd 0.36  fails {}
+finalist 0       pass-1 refit car (J 2.4e-4, brake 0.16) succ 0.99  mean 20.81 s  sd 0.39  fails {'reversed': 1}
+finalist 0       halo 3 mm / 0.7 (thinner edge)   succ 1.00  mean 20.14 s  sd 0.47  fails {}
+finalist 0       halo 6 mm / 0.7 (wider edge)     succ 1.00  mean 19.14 s  sd 0.36  fails {}
+finalist 1       nominal (scale 1.10, 0.43 kg)    succ 1.00  mean 19.53 s  sd 0.38  fails {}
+finalist 1       mass 0.39 kg                     succ 1.00  mean 19.57 s  sd 0.39  fails {}
+finalist 1       battery 8.4 V (fresh NiMH)       succ 1.00  mean 20.65 s  sd 0.42  fails {}
+finalist 1       array 19 mm (photo -3 mm)        succ 0.97  mean 19.99 s  sd 0.37  fails {'off track': 3}
+finalist 1       array 25 mm (photo +3 mm)        succ 1.00  mean 19.13 s  sd 0.37  fails {}
+finalist 1       pass-1 refit car (J 2.4e-4, brake 0.16) succ 0.99  mean 20.84 s  sd 0.37  fails {'reversed': 1}
+finalist 1       halo 3 mm / 0.7 (thinner edge)   succ 1.00  mean 20.18 s  sd 0.49  fails {}
+finalist 1       halo 6 mm / 0.7 (wider edge)     succ 1.00  mean 19.17 s  sd 0.37  fails {}
+finalist 2       nominal (scale 1.10, 0.43 kg)    succ 0.99  mean 19.54 s  sd 0.37  fails {'off track': 1}
+finalist 2       mass 0.39 kg                     succ 1.00  mean 19.58 s  sd 0.39  fails {}
+finalist 2       battery 8.4 V (fresh NiMH)       succ 1.00  mean 20.69 s  sd 0.43  fails {}
+finalist 2       array 19 mm (photo -3 mm)        succ 0.99  mean 20.03 s  sd 0.43  fails {'off track': 1}
+finalist 2       array 25 mm (photo +3 mm)        succ 1.00  mean 19.18 s  sd 0.37  fails {}
+finalist 2       pass-1 refit car (J 2.4e-4, brake 0.16) succ 0.98  mean 20.82 s  sd 0.39  fails {'off track': 1, 'reversed': 1}
+finalist 2       halo 3 mm / 0.7 (thinner edge)   succ 1.00  mean 20.30 s  sd 0.52  fails {}
+finalist 2       halo 6 mm / 0.7 (wider edge)     succ 1.00  mean 19.16 s  sd 0.36  fails {}
 wrote D:\D_coding\UCLA\ECE 3\EC_ENG_3_rover\sim\out\robust.json

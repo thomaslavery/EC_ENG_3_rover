@@ -1,0 +1,241 @@
+[
+ {
+  "model": "new car (22 mm)",
+  "scale": 1.0,
+  "fw": "current sketch",
+  "success": 0.8133333333333334,
+  "mean": 25.901693214855,
+  "out_leg": 12778.5,
+  "ret_leg": 12684.5,
+  "out_p1": 12228.21,
+  "ret_p1": 12003.0,
+  "fails": {
+   "reversed": 15,
+   "jumped strand": 9,
+   "missed start bar": 4
+  }
+ },
+ {
+  "model": "new car (22 mm)",
+  "scale": 1.0,
+  "fw": "old winner (41 mm GA)",
+  "success": 0.9933333333333333,
+  "mean": 18.73305211505587,
+  "out_leg": 9153.0,
+  "ret_leg": 9266.0,
+  "out_p1": 8737.08,
+  "ret_p1": 8821.4,
+  "fails": {
+   "jumped strand": 1
+  }
+ },
+ {
+  "model": "new car (22 mm)",
+  "scale": 1.0,
+  "fw": "new winner (22 mm GA)",
+  "success": 1.0,
+  "mean": 18.65542689380526,
+  "out_leg": 9080.0,
+  "ret_leg": 9253.0,
+  "out_p1": 8654.27,
+  "ret_p1": 8799.52,
+  "fails": {}
+ },
+ {
+  "model": "new car (22 mm)",
+  "scale": 1.1,
+  "fw": "current sketch",
+  "success": 1.0,
+  "mean": 26.538250402269302,
+  "out_leg": 13165.0,
+  "ret_leg": 13036.0,
+  "out_p1": 12484.08,
+  "ret_p1": 12366.68,
+  "fails": {}
+ },
+ {
+  "model": "new car (22 mm)",
+  "scale": 1.1,
+  "fw": "old winner (41 mm GA)",
+  "success": 1.0,
+  "mean": 19.532403046284756,
+  "out_leg": 9593.0,
+  "ret_leg": 9642.0,
+  "out_p1": 9199.99,
+  "ret_p1": 9248.92,
+  "fails": {}
+ },
+ {
+  "model": "new car (22 mm)",
+  "scale": 1.1,
+  "fw": "new winner (22 mm GA)",
+  "success": 1.0,
+  "mean": 19.468215251157133,
+  "out_leg": 9520.0,
+  "ret_leg": 9682.5,
+  "out_p1": 9136.21,
+  "ret_p1": 9250.37,
+  "fails": {}
+ },
+ {
+  "model": "new car (22 mm)",
+  "scale": 1.2,
+  "fw": "current sketch",
+  "success": 1.0,
+  "mean": 27.514466758307893,
+  "out_leg": 13629.5,
+  "ret_leg": 13566.0,
+  "out_p1": 13064.05,
+  "ret_p1": 12939.93,
+  "fails": {}
+ },
+ {
+  "model": "new car (22 mm)",
+  "scale": 1.2,
+  "fw": "old winner (41 mm GA)",
+  "success": 1.0,
+  "mean": 20.515784862790465,
+  "out_leg": 10078.5,
+  "ret_leg": 10143.5,
+  "out_p1": 9679.83,
+  "ret_p1": 9763.88,
+  "fails": {}
+ },
+ {
+  "model": "new car (22 mm)",
+  "scale": 1.2,
+  "fw": "new winner (22 mm GA)",
+  "success": 1.0,
+  "mean": 20.470105399004016,
+  "out_leg": 10054.5,
+  "ret_leg": 10150.0,
+  "out_p1": 9675.88,
+  "ret_p1": 9746.98,
+  "fails": {}
+ },
+ {
+  "model": "old car (41 mm)",
+  "scale": 1.0,
+  "fw": "current sketch",
+  "success": 0.7533333333333333,
+  "mean": 25.617270500680057,
+  "out_leg": 12641.0,
+  "ret_leg": 12371.0,
+  "out_p1": 11977.88,
+  "ret_p1": 12002.12,
+  "fails": {
+   "jumped strand": 21,
+   "missed start bar": 8,
+   "reversed": 7,
+   "off track": 1
+  }
+ },
+ {
+  "model": "old car (41 mm)",
+  "scale": 1.0,
+  "fw": "old winner (41 mm GA)",
+  "success": 0.9866666666666667,
+  "mean": 19.851718715522015,
+  "out_leg": 9599.0,
+  "ret_leg": 9914.0,
+  "out_p1": 9196.93,
+  "ret_p1": 9407.07,
+  "fails": {
+   "jumped strand": 2
+  }
+ },
+ {
+  "model": "old car (41 mm)",
+  "scale": 1.0,
+  "fw": "new winner (22 mm GA)",
+  "success": 0.9533333333333334,
+  "mean": 19.833470972859338,
+  "out_leg": 9623.0,
+  "ret_leg": 9869.0,
+  "out_p1": 9248.36,
+  "ret_p1": 9407.36,
+  "fails": {
+   "off track": 2,
+   "jumped strand": 2,
+   "reversed": 3
+  }
+ },
+ {
+  "model": "old car (41 mm)",
+  "scale": 1.1,
+  "fw": "current sketch",
+  "success": 0.9933333333333333,
+  "mean": 26.451214589940044,
+  "out_leg": 13125.0,
+  "ret_leg": 12937.0,
+  "out_p1": 12467.84,
+  "ret_p1": 12307.72,
+  "fails": {
+   "jumped strand": 1
+  }
+ },
+ {
+  "model": "old car (41 mm)",
+  "scale": 1.1,
+  "fw": "old winner (41 mm GA)",
+  "success": 0.9866666666666667,
+  "mean": 20.73687658522286,
+  "out_leg": 10100.0,
+  "ret_leg": 10323.0,
+  "out_p1": 9717.39,
+  "ret_p1": 9844.38,
+  "fails": {
+   "jumped strand": 2
+  }
+ },
+ {
+  "model": "old car (41 mm)",
+  "scale": 1.1,
+  "fw": "new winner (22 mm GA)",
+  "success": 1.0,
+  "mean": 20.82540064147988,
+  "out_leg": 10123.5,
+  "ret_leg": 10384.5,
+  "out_p1": 9745.79,
+  "ret_p1": 9925.25,
+  "fails": {}
+ },
+ {
+  "model": "old car (41 mm)",
+  "scale": 1.2,
+  "fw": "current sketch",
+  "success": 1.0,
+  "mean": 27.646405745608295,
+  "out_leg": 13679.0,
+  "ret_leg": 13581.0,
+  "out_p1": 13090.76,
+  "ret_p1": 12963.93,
+  "fails": {}
+ },
+ {
+  "model": "old car (41 mm)",
+  "scale": 1.2,
+  "fw": "old winner (41 mm GA)",
+  "success": 1.0,
+  "mean": 21.856858626323064,
+  "out_leg": 10632.5,
+  "ret_leg": 10873.5,
+  "out_p1": 10213.88,
+  "ret_p1": 10423.41,
+  "fails": {}
+ },
+ {
+  "model": "old car (41 mm)",
+  "scale": 1.2,
+  "fw": "new winner (22 mm GA)",
+  "success": 0.9933333333333333,
+  "mean": 21.93528100128767,
+  "out_leg": 10663.0,
+  "ret_leg": 10910.0,
+  "out_p1": 10235.84,
+  "ret_p1": 10424.24,
+  "fails": {
+   "jumped strand": 1
+  }
+ }
+]

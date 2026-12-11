@@ -1,7 +1,8 @@
 """Robustness of the converted (time-based) candidates and the current sketch to the values the
 user could only estimate (track scale itself is covered by sim.pick): grey edge width,
 mass (parts estimate without bumpers, 0.39 kg), battery (8.4 V NiMH instead of 9.0 V alkaline),
-and the other way to fit the real 180 (low rotor inertia, near-coast brake).
+the photo-measured array position (22 +- 3 mm), and the pass-1 refit car (a second set of
+dynamics that also fits the 22 mm array, the 180s and the history, at 28 s).
 
     python -m sim.robust            # uses sim/out/convert.json, writes sim/out/robust.json
 """
@@ -22,7 +23,13 @@ VARIANTS = {
     "nominal (scale 1.10, 0.43 kg)": {},
     "mass 0.39 kg": {"chassis.mass": 0.39},
     "battery 8.4 V (fresh NiMH)": {"battery.v_oc_min": 8.4, "battery.v_oc_max": 8.4},
-    "spin fit alt (J 2.1e-4, brake 0.10)": {"motor.rotor_inertia": 2.1e-4, "motor.brake_strength": 0.10},
+    "array 19 mm (photo -3 mm)": {"sensor.ahead_mm": 19.0},
+    "array 25 mm (photo +3 mm)": {"sensor.ahead_mm": 25.0},
+    "pass-1 refit car (J 2.4e-4, brake 0.16)": {"motor.rotor_inertia": 2.4e-4, "motor.brake_strength": 0.16,
+                                                "chassis.yaw_inertia": 1.0e-3, "chassis.cg_behind_axle_mm": 13.0,
+                                                "chassis.caster_mu": 0.075, "tire.mu": 1.13, "tire.slip_k": 0.078,
+                                                "tire.mu_slide_ratio": 0.84, "motor.viscous_Nms": 2.4e-3,
+                                                "motor.coulomb_Nm": 0.012, "chassis.rolling_resist": 0.015},
     "halo 3 mm / 0.7 (thinner edge)": {"track.halo_mm": 3.0},
     "halo 6 mm / 0.7 (wider edge)": {"track.halo_mm": 6.0},
 }

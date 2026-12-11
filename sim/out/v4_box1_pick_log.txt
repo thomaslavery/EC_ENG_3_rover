@@ -1,0 +1,27 @@
+scale 1.00 current sketch: succ 0.85 mean 26.10 {'reversed': 16, 'missed start bar': 3, 'jumped strand': 4}
+scale 1.00 finalist 0: fixed-1.10 consts succ 0.97 mean 18.68 fit 21.75 {'jumped strand': 3, 'reversed': 2} | position succ 0.99 mean 18.74 | re-derived SPLIT 5630 EARLY -2340 ARM 8000/8100
+scale 1.00 finalist 1: fixed-1.10 consts succ 0.99 mean 18.73 fit 20.23 {'reversed': 2} | position succ 0.99 mean 18.79 | re-derived SPLIT 5260 EARLY -1930 ARM 8000/8100
+scale 1.00 finalist 2: fixed-1.10 consts succ 0.99 mean 18.80 fit 19.82 {'reversed': 1} | position succ 1.00 mean 18.87 | re-derived SPLIT 5190 EARLY -1920 ARM 8000/8100
+scale 1.00 finalist 3: fixed-1.10 consts succ 1.00 mean 18.83 fit 19.33 {} | position succ 1.00 mean 18.85 | re-derived SPLIT 5180 EARLY -1890 ARM 8100/8100
+scale 1.00 finalist 4: fixed-1.10 consts succ 0.97 mean 18.68 fit 21.26 {'reversed': 3, 'jumped strand': 1} | position succ 0.98 mean 18.73 | re-derived SPLIT 5650 EARLY -2270 ARM 8000/8000
+scale 1.10 current sketch: succ 1.00 mean 26.62 {}
+scale 1.10 finalist 0: fixed-1.10 consts succ 0.99 mean 19.51 fit 20.43 {'reversed': 1} | position succ 1.00 mean 19.53 | re-derived SPLIT 5860 EARLY -2410 ARM 8400/8500
+scale 1.10 finalist 1: fixed-1.10 consts succ 1.00 mean 19.54 fit 19.91 {} | position succ 1.00 mean 19.56 | re-derived SPLIT 5480 EARLY -2010 ARM 8400/8500
+scale 1.10 finalist 2: fixed-1.10 consts succ 1.00 mean 19.56 fit 19.94 {} | position succ 1.00 mean 19.60 | re-derived SPLIT 5400 EARLY -2000 ARM 8400/8500
+scale 1.10 finalist 3: fixed-1.10 consts succ 1.00 mean 19.59 fit 19.97 {} | position succ 1.00 mean 19.60 | re-derived SPLIT 5390 EARLY -1980 ARM 8500/8500
+scale 1.10 finalist 4: fixed-1.10 consts succ 1.00 mean 19.49 fit 19.86 {} | position succ 1.00 mean 19.52 | re-derived SPLIT 5850 EARLY -2350 ARM 8400/8400
+scale 1.20 current sketch: succ 0.99 mean 27.60 {'reversed': 1}
+scale 1.20 finalist 0: fixed-1.10 consts succ 1.00 mean 20.50 fit 20.87 {} | position succ 1.00 mean 20.52 | re-derived SPLIT 6150 EARLY -2510 ARM 8900/9000
+scale 1.20 finalist 1: fixed-1.10 consts succ 1.00 mean 20.54 fit 20.90 {} | position succ 1.00 mean 20.57 | re-derived SPLIT 5740 EARLY -2080 ARM 8900/9000
+scale 1.20 finalist 2: fixed-1.10 consts succ 1.00 mean 20.57 fit 20.95 {} | position succ 1.00 mean 20.61 | re-derived SPLIT 5660 EARLY -2110 ARM 8900/9000
+scale 1.20 finalist 3: fixed-1.10 consts succ 1.00 mean 20.58 fit 20.95 {} | position succ 1.00 mean 20.61 | re-derived SPLIT 5640 EARLY -2070 ARM 8900/9000
+scale 1.20 finalist 4: fixed-1.10 consts succ 1.00 mean 20.50 fit 20.86 {} | position succ 1.00 mean 20.53 | re-derived SPLIT 6140 EARLY -2460 ARM 8900/8900
+
+finalist | min succ | worst fit | mean time 1.0/1.1/1.2 | rank 1.0/1.1/1.2
+   0     | 0.97     |  21.75   | 18.68 / 19.51 / 20.50 | 5 / 5 / 2
+   1     | 0.99     |  20.90   | 18.73 / 19.54 / 20.54 | 3 / 2 / 3
+   2     | 0.99     |  20.95   | 18.80 / 19.56 / 20.57 | 2 / 3 / 4
+   3     | 1.00     |  20.95   | 18.83 / 19.59 / 20.58 | 1 / 4 / 5
+   4     | 0.97     |  21.26   | 18.68 / 19.49 / 20.50 | 4 / 1 / 1
+winner: finalist 1 (qualified)
+wrote D:\D_coding\UCLA\ECE 3\EC_ENG_3_rover\sim\out\pick.json

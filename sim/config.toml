@@ -14,9 +14,9 @@ scale = 1.10             # [fitted] printed size / PDF size (uniform: line weigh
                          #   round trip timed after the start delay, battery at full charge
                          #   (`python -m sim.laptime_fit`, out/laptime_fit_grid*.json). Faster cars
                          #   (less loss) put the current sketch off track at HALF2 or past the start
-                         #   bar before BAR_ARM_RET 12 s, which the real car does not do. Final fit
-                         #   (with the grey edge and the spin fit): 1.10 -> 26.6 s, 97 %, return leg
-                         #   13.0 s; 1.00 -> 26.0 s but 73 %; 1.20 -> 27.7 s, 100 % (laptime_fit_final).
+                         #   bar before BAR_ARM_RET 12 s, which the real car does not do. Refit with the
+                         #   measured 22 mm array (sim/refit.py, out/refit_local.json): 1.10 -> 26.6 s,
+                         #   100 %; 1.00 -> 26.1 s but 80 %; 0.90 -> 38 % (out/calibration.json).
                          #   PDF page is 30 x 72 in (1.83 m tall at 1.0 -> 2.01 m at 1.10); centerline
                          #   START->TURNAROUND = 4.40 m at 1.0 -> 4.84 m. Black core 6.6-7.5 mm wide,
                          #   core + darkest grey band 16 mm. User estimates (not measured): "about as
@@ -66,20 +66,23 @@ physics_dt = 0.00025     # 4 kHz integration (tire/slip dynamics need < ~1 ms)
 
 [chassis]
 mass = 0.43              # [assumed] with 6 AA, no bumpers. Parts estimate 0.385 +- 0.05 (RESULTS.md checks 0.39) -- weigh it
-yaw_inertia = 1.5e-3     # [fitted] kg m^2 (165 mm disc chassis, batteries near the center)
+yaw_inertia = 0.0009     # [fitted 22 mm] kg m^2 (165 mm disc chassis, batteries near the center)
+                         #   [fitted 22 mm] = refit after the array was measured at 22 mm (sim/refit.py:
+                         #   pass 1 random search, pass 2 local search incl. gearbox losses; scored on the
+                         #   current sketch + history rows 7 and 9 completing, the two real 180s, and 26 s).
 track_width_mm = 141.0   # [assumed] Romi chassis wheel spacing -- measure
 wheel_diam_mm = 70.0     # [datasheet] Romi wheel 70 mm -- measure
-cg_behind_axle_mm = 21.0 # [fitted] (batteries + rear caster load)
+cg_behind_axle_mm = 13.6 # [fitted 22 mm] (batteries + rear caster load)
 cg_height_mm = 25.0      # [assumed]
 caster_behind_axle_mm = 65.0  # [assumed] rear ball caster
-caster_mu = 0.06         # [fitted] ball caster drag coefficient (omni-directional)
-rolling_resist = 0.015   # [assumed] tire rolling resistance coefficient
+caster_mu = 0.0843         # [fitted 22 mm] ball caster drag coefficient (omni-directional)
+rolling_resist = 0.0142   # [fitted 22 mm] tire rolling resistance coefficient
 
 [tire]
-mu = 1.12                # [fitted] silicone tire on paper (peak)
-mu_slide_ratio = 0.95    # [fitted] sliding / peak friction
+mu = 1.21                # [fitted 22 mm] silicone tire on paper (peak)
+mu_slide_ratio = 0.97    # [fitted 22 mm] sliding / peak friction
 slip_v0 = 0.01           # [assumed] m/s, slip-velocity scale near standstill
-slip_k = 0.14            # [fitted] slip ratio at ~peak force (brush-like saturation)
+slip_k = 0.0781            # [fitted 22 mm] slip ratio at ~peak force (brush-like saturation)
 
 [motor]
 # Pololu 120:1 mini plastic gearmotor (Romi/RSLK MAX) @4.5 V: 150 rpm free, 0.13 A free,
@@ -88,19 +91,18 @@ R_ohm = 3.6              # [datasheet] 4.5 V / 1.25 A
 driver_R_ohm = 0.28      # [datasheet] DRV8838 HS+LS Rds(on)
 ke = 0.2567              # [datasheet] V per wheel rad/s ((4.5 - 0.13*3.6) / 15.7)
 gear_eff = 0.55          # [datasheet] stall torque / (ke * I_stall)
-coulomb_Nm = 0.012       # [assumed] gearbox Coulomb friction at the wheel (free current split)
-viscous_Nms = 2.4e-3     # [fitted] gearbox viscous friction at the wheel. Sets top speed (0.82 m/s at PWM 255,
+coulomb_Nm = 0.009       # [fitted 22 mm] gearbox Coulomb friction at the wheel (free current split)
+viscous_Nms = 0.00212    # [fitted 22 mm] gearbox viscous friction at the wheel. Sets top speed (0.86 m/s at PWM 255,
                          #   9 V); fitted with track.scale to the real 26 s round trip of the current sketch.
-rotor_inertia = 4.0e-4   # [fitted] rotor + gears reflected to the wheel, kg m^2 (with brake_strength).
-brake_strength = 0.55    # [fitted] PWM 0 braking current / ideal slow-decay short (1 = ideal brake).
-                         #   Fitted to the real 180s: turn180_test 255 PWM, cut at 290 counts from rest =
-                         #   180 deg (sim 182), track spin after 50 ms brake, 255 / 280 ~180 (sim 178).
-                         #   The sim spin is nearly slip-free, so after the cut the wheels must keep turning
-                         #   ~70 counts. Less tire grip or more yaw inertia gave less rotation, not more.
-                         #   Rotor inertia alone (7e-4, ideal brake) also fits the spin but made the car
-                         #   jump strands in the T3-T5 hairpins (45-80 % success). J 2.1e-4 / brake 0.10 and
-                         #   3e-4 / 0.25 fit equally well (out/spin_fit.json); "stopped" counts printed by
-                         #   turn180_test (~365 predicted) would separate coast from slip.
+rotor_inertia = 0.00016   # [fitted 22 mm] rotor + gears reflected to the wheel, kg m^2 (with brake_strength).
+brake_strength = 0.159    # [fitted 22 mm] PWM 0 braking current / ideal slow-decay short (1 = ideal brake).
+                         #   Real 180s: turn180_test 255 PWM cut at 290 counts from rest = 182 deg (sim 181),
+                         #   255 / 280 = ~178 (sim 176). 280 counts is only ~140 deg of wheel travel on a
+                         #   141 mm track, so the wheels must keep turning ~80 counts after the cut: the brake
+                         #   is weak (0.16). With the 41 mm array the fit was J 4e-4 / brake 0.55; that motor
+                         #   lag made the car wobble on straights with the array at 22 mm and overshoot the
+                         #   end bar so far that the array landed on the bar after the spin. "Stopped" counts
+                         #   from turn180_test (sim predicts ~360-370) would check the coast directly.
 encoder_cpr = 360        # [datasheet] ISR on one edge of channel A: 12 CPR/4 * 120:1, signed (direction counted)
 pwm_deadband = 0         # [assumed] extra dead zone in PWM counts (friction already gives one)
 mismatch_std = 0.03      # [assumed] left/right motor gain mismatch (std)

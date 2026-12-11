@@ -32,9 +32,10 @@ from .parallel import Pool
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out")
 
 GENES = [  # name, lo, hi, step
-    ("H1_base", 100, 300, 1), ("H1_coef", 0.5, 3.5, 0.05), ("H1_kp", 0.015, 0.08, 0.001), ("H1_kd", 0.0, 0.6, 0.01),
-    ("H2_base", 100, 300, 1), ("H2_coef", 0.5, 3.5, 0.05), ("H2_kp", 0.015, 0.08, 0.001), ("H2_kd", 0.0, 0.6, 0.01),
-    ("RH1_base", 100, 300, 1), ("RH1_coef", 0.5, 3.5, 0.05), ("RH1_kp", 0.015, 0.08, 0.001), ("RH1_kd", 0.0, 0.6, 0.01),
+    # v5 box: widened after v4 (base 100-300, coef 0.5-3.5, kp 0.015-0.08, kd 0-0.6) pinned at the edges
+    ("H1_base", 100, 500, 1), ("H1_coef", 0.05, 3.5, 0.05), ("H1_kp", 0.015, 0.2, 0.001), ("H1_kd", 0.0, 1.5, 0.01),
+    ("H2_base", 100, 500, 1), ("H2_coef", 0.05, 3.5, 0.05), ("H2_kp", 0.015, 0.2, 0.001), ("H2_kd", 0.0, 1.5, 0.01),
+    ("RH1_base", 100, 500, 1), ("RH1_coef", 0.05, 3.5, 0.05), ("RH1_kp", 0.015, 0.2, 0.001), ("RH1_kd", 0.0, 1.5, 0.01),
     ("s_out", 900, 3400, 10), ("s_ret", 900, 3400, 10),
 ]
 LO = np.array([g[1] for g in GENES], float)

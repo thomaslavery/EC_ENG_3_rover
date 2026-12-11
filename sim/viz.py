@@ -31,9 +31,33 @@ SCALARS = ("SPLIT_OUT_MS", "RET_SPLIT_EARLY_MS", "BAR_ARM_OUT_MS", "BAR_ARM_RET_
 TURNS = {"T1": 152, "T2": 500, "T3": 785, "T4": 1025, "T5": 1216, "T6": 2243, "T7": 2584, "T8": 2760,
          "T9": 2850, "T10": 2981, "T11": 3120, "T12": 3282, "T13": 3362, "T14": 3424, "T15": 3881, "T16": 4100}
 
+# BAR_ARM out / ret recommended in RESULTS.md for the GA presets (between the last false-bar
+# reading at scale 1.20 and the fastest leg at scale 1.00)
+PASTE_BAR_ARM = (7600, 7600)
+
 _lock = threading.Lock()
 _sims: dict = {}
 _pools: dict = {}
+_cfg_mtime = [None]
+
+
+def check_config():
+    """Drop the cached simulators and worker pools when config.toml changes, so an edited
+    config takes effect without restarting the server."""
+    try:
+        m = os.path.getmtime(M.CFG)
+    except OSError:
+        return
+    with _lock:
+        if _cfg_mtime[0] is None:
+            _cfg_mtime[0] = m
+        elif m != _cfg_mtime[0]:
+            _cfg_mtime[0] = m
+            _sims.clear()
+            for p in _pools.values():
+                p.close()
+            _pools.clear()
+            print("config.toml changed: reloaded", flush=True)
 
 
 def flat(fw):
@@ -99,10 +123,14 @@ def presets():
         order = [win] + [i for i in range(len(cv["finalists"])) if i != win]
         for n, i in enumerate(order):
             f = cv["finalists"][i]
-            fw = time_fw(f["genome"], f["SPLIT_OUT_MS"], f["RET_SPLIT_EARLY_MS"], 8500, 8600)
+            fw = time_fw(f["genome"], f["SPLIT_OUT_MS"], f["RET_SPLIT_EARLY_MS"], *PASTE_BAR_ARM)
             out.append(("Sim winner" if n == 0 else f"Alternative #{i}", fw))
     except Exception as e:
         print("GA presets unavailable:", e)
+    old = M.parse_ino()   # previous RESULTS.md winner, found on the 41 mm array model
+    old.update(HALF1=(272, 0.50, 0.070, 0.37), HALF2=(300, 0.55, 0.079, 0.60), RET_HALF1=(298, 0.70, 0.077, 0.51),
+               SPLIT_OUT_MS=2280, RET_SPLIT_EARLY_MS=1660, BAR_ARM_OUT_MS=8500, BAR_ARM_RET_MS=8600)
+    out.append(("Old winner (41 mm model)", old))
     return [dict(name=n, values=flat(fw)) for n, fw in out]
 
 
@@ -203,6 +231,7 @@ class H(BaseHTTPRequestHandler):
 
     def do_GET(self):
         try:
+            check_config()
             if self.path in ("/", "/index.html"):
                 self._send(200, open(PAGE, "rb").read(), "text/html; charset=utf-8")
             elif self.path.startswith("/track.png"):
@@ -217,6 +246,7 @@ class H(BaseHTTPRequestHandler):
 
     def do_POST(self):
         try:
+            check_config()
             req = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
             if self.path == "/api/run":
                 self._json(run_one(req))
